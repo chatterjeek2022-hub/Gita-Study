@@ -1,0 +1,2100 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FAF7F2">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Gita Study">
+    <!-- Cross-Device App Icons (icon.png) -->
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="shortcut icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icon.png">
+    <link rel="apple-touch-icon" sizes="120x120" href="icon.png">
+    <meta name="msapplication-TileImage" content="icon.png">
+    <meta name="msapplication-TileColor" content="#C2591A">
+    <!-- PWA Manifest (updated dynamically on load via Blob URL so icon.png resolves everywhere) -->
+    <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Gita Study&quot;,&quot;short_name&quot;:&quot;Gita Study&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#FAF7F2&quot;,&quot;theme_color&quot;:&quot;#C2591A&quot;}">
+    <title>Gita Study — Personal Companion</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        parchment: '#FAF7F2',
+                        parchmentDark: '#171513',
+                        cardLight: '#FFFFFF',
+                        cardDark: '#211E1B',
+                        saffron: '#C2591A',
+                        saffronHover: '#A34712',
+                        saffronSoft: '#FBEFE6',
+                        saffronDarkSoft: '#3A2316',
+                        ink: '#2C2621',
+                        inkMuted: '#6D6257',
+                        inkDark: '#EFEAE4',
+                        inkDarkMuted: '#A89E94',
+                        borderLight: '#EAE3D8',
+                        borderDark: '#332E29'
+                    },
+                    fontFamily: {
+                        serif: ['Lora', 'Georgia', 'serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        devanagari: ['"Noto Serif Devanagari"', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons (clean minimalist icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Ambient Luminous Canvas */
+        body {
+            background-color: #FAF4EB;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(251, 191, 36, 0.22) 0px, transparent 50%),
+                radial-gradient(at 88% 12%, rgba(234, 88, 12, 0.16) 0px, transparent 48%),
+                radial-gradient(at 50% 92%, rgba(244, 114, 182, 0.14) 0px, transparent 52%),
+                linear-gradient(160deg, #FFFBF5 0%, #FAF0E1 52%, #F5E8D8 100%);
+            background-attachment: fixed;
+            color: #2C2621;
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+        html.dark body {
+            background-color: #0F0D14;
+            background-image:
+                radial-gradient(at 15% 10%, rgba(194, 89, 26, 0.26) 0px, transparent 50%),
+                radial-gradient(at 85% 18%, rgba(217, 119, 6, 0.18) 0px, transparent 48%),
+                radial-gradient(at 50% 88%, rgba(88, 28, 135, 0.24) 0px, transparent 55%),
+                linear-gradient(165deg, #0E0C14 0%, #16111B 50%, #120F17 100%);
+            color: #F4EDE4;
+        }
+
+        /* Floating Ambient Glow Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 9999px;
+            filter: blur(85px);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.55;
+            animation: floatOrb 18s ease-in-out infinite alternate;
+        }
+        html.dark .ambient-orb {
+            opacity: 0.32;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0px, 0px) scale(1); }
+            100% { transform: translate(24px, -18px) scale(1.08); }
+        }
+
+        /* Frosted Glassmorphism Cards */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.78), rgba(255, 249, 240, 0.56));
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border: 1px solid rgba(255, 255, 255, 0.85);
+            box-shadow:
+                0 12px 36px -12px rgba(194, 89, 26, 0.14),
+                0 4px 14px -4px rgba(44, 38, 33, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        }
+        html.dark .glass-card {
+            background: linear-gradient(145deg, rgba(38, 31, 46, 0.72), rgba(23, 19, 29, 0.62));
+            border: 1px solid rgba(245, 198, 130, 0.18);
+            box-shadow:
+                0 16px 40px -14px rgba(0, 0, 0, 0.6),
+                0 0 24px -8px rgba(217, 119, 6, 0.18),
+                inset 0 1px 0 rgba(255, 232, 196, 0.16);
+        }
+
+        /* Hero Glowing Card */
+        .glass-hero {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 245, 230, 0.68) 60%, rgba(254, 235, 200, 0.62) 100%);
+            backdrop-filter: blur(22px) saturate(175%);
+            -webkit-backdrop-filter: blur(22px) saturate(175%);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+            box-shadow:
+                0 20px 50px -16px rgba(194, 89, 26, 0.24),
+                0 0 36px -12px rgba(245, 158, 11, 0.25),
+                inset 0 1.5px 0 rgba(255, 255, 255, 1);
+        }
+        html.dark .glass-hero {
+            background: linear-gradient(135deg, rgba(52, 36, 36, 0.78) 0%, rgba(30, 24, 38, 0.75) 55%, rgba(46, 30, 22, 0.72) 100%);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            box-shadow:
+                0 22px 54px -16px rgba(0, 0, 0, 0.72),
+                0 0 42px -12px rgba(217, 119, 6, 0.28),
+                inset 0 1px 0 rgba(253, 224, 171, 0.28);
+        }
+
+        /* Glossy Saffron-to-Amber Gradient Button */
+        .btn-gloss {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #E06D22 0%, #C2591A 55%, #A9450E 100%);
+            color: #FFFFFF;
+            box-shadow:
+                0 8px 22px -6px rgba(194, 89, 26, 0.55),
+                inset 0 1px 0 rgba(255, 245, 225, 0.55);
+            transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+        }
+        .btn-gloss::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -75%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(120deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-20deg);
+            transition: left 0.65s ease;
+            pointer-events: none;
+        }
+        .btn-gloss:hover::before {
+            left: 130%;
+        }
+        .btn-gloss:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 12px 26px -6px rgba(217, 119, 6, 0.65),
+                0 0 18px rgba(251, 191, 36, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.65);
+        }
+        .btn-gloss:active {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        /* Glossy Progress Bar */
+        .progress-gloss {
+            background: linear-gradient(90deg, #C2591A 0%, #EA7B21 55%, #F59E0B 100%);
+            box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+        }
+
+        /* Luminous Icon Ring */
+        .icon-glow {
+            box-shadow:
+                0 0 0 2px rgba(255, 255, 255, 0.8),
+                0 0 16px rgba(217, 119, 6, 0.38);
+        }
+        html.dark .icon-glow {
+            box-shadow:
+                0 0 0 1.5px rgba(251, 191, 36, 0.45),
+                0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Glossy Nav & Header Surfaces */
+        .glass-bar {
+            background: rgba(255, 251, 245, 0.72);
+            backdrop-filter: blur(20px) saturate(170%);
+            -webkit-backdrop-filter: blur(20px) saturate(170%);
+            border-color: rgba(255, 255, 255, 0.75);
+            box-shadow: 0 4px 24px -10px rgba(194, 89, 26, 0.12);
+        }
+        html.dark .glass-bar {
+            background: rgba(18, 14, 24, 0.74);
+            border-color: rgba(251, 191, 36, 0.15);
+            box-shadow: 0 4px 28px -8px rgba(0, 0, 0, 0.65);
+        }
+
+        /* Subtle custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D9CFC1;
+            border-radius: 9999px;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #4A3F38;
+        }
+        /* Smooth fade transitions */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-saffron/20 selection:text-saffron relative">
+
+    <!-- Floating Ambient Radial Glow Orbs -->
+    <div class="ambient-orb w-72 h-72 sm:w-96 sm:h-96 bg-amber-300/60 dark:bg-amber-600/30 top-[-60px] left-[-60px]"></div>
+    <div class="ambient-orb w-64 h-64 sm:w-80 sm:h-80 bg-orange-400/45 dark:bg-orange-700/25 top-[30%] right-[-70px]" style="animation-delay: -6s;"></div>
+    <div class="ambient-orb w-64 h-64 sm:w-96 sm:h-96 bg-rose-300/45 dark:bg-purple-800/30 bottom-[-40px] left-[25%]" style="animation-delay: -11s;"></div>
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 glass-bar border-b">
+        <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+            <!-- Brand -->
+            <button onclick="switchView('home')" class="flex items-center gap-3 text-left group">
+                <div class="w-10 h-10 rounded-full overflow-hidden bg-gradient-to-br from-amber-100 to-orange-200 dark:from-saffronDarkSoft dark:to-amber-950 flex items-center justify-center icon-glow group-hover:scale-105 transition-transform shrink-0">
+                    <img src="icon.png" alt="Gita Study" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+                    <span class="hidden font-devanagari text-lg font-semibold leading-none text-saffron">ॐ</span>
+                </div>
+                <div>
+                    <h1 class="font-serif font-semibold text-base sm:text-lg leading-tight tracking-tight text-ink dark:text-inkDark">Gita Study</h1>
+                    <p class="text-[10px] uppercase tracking-widest text-inkMuted dark:text-inkDarkMuted">Personal Companion</p>
+                </div>
+            </button>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button onclick="openAddShlokaModal()" title="Add Custom Shloka" class="p-2.5 rounded-full text-inkMuted dark:text-inkDarkMuted hover:bg-borderLight/60 dark:hover:bg-borderDark hover:text-saffron transition-colors">
+                    <i class="fa-solid fa-plus text-sm"></i>
+                </button>
+                <button onclick="toggleDarkMode()" id="themeToggleBtn" title="Toggle Dark Mode" class="p-2.5 rounded-full text-inkMuted dark:text-inkDarkMuted hover:bg-borderLight/60 dark:hover:bg-borderDark hover:text-saffron transition-colors">
+                    <i class="fa-regular fa-moon text-sm"></i>
+                </button>
+                <button onclick="openSettingsModal()" title="Settings & Data" class="p-2.5 rounded-full text-inkMuted dark:text-inkDarkMuted hover:bg-borderLight/60 dark:hover:bg-borderDark hover:text-saffron transition-colors">
+                    <i class="fa-solid fa-sliders text-sm"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 pt-5 pb-28 sm:pb-24">
+
+        <!-- HOME VIEW -->
+        <section id="view-home" class="space-y-8 fade-in">
+            <!-- Greeting & Reading Progress -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-widest text-saffron mb-1" id="currentDateLabel">Thursday, December 31</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-medium text-ink dark:text-inkDark">Quiet Reflection</h2>
+                </div>
+                <!-- Progress pill -->
+                <div class="glass-card rounded-2xl px-4 py-2.5 min-w-[210px]">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="text-inkMuted dark:text-inkDarkMuted font-medium">Reading Progress</span>
+                        <span class="text-saffron font-semibold" id="progressText">0 / 18</span>
+                    </div>
+                    <div class="w-full h-2 bg-black/5 dark:bg-white/10 rounded-full overflow-hidden">
+                        <div id="progressBar" class="h-full progress-gloss rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shloka of the Day Card -->
+            <div id="sotdContainer" class="relative overflow-hidden glass-hero rounded-3xl p-6 sm:p-8">
+                <div class="absolute -top-12 -right-12 w-48 h-48 bg-amber-400/20 dark:bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex items-center justify-between mb-4">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-widest text-saffron bg-white/70 dark:bg-amber-950/60 border border-saffron/20 px-3 py-1 rounded-full shadow-xs">
+                        <i class="fa-solid fa-sun text-[10px]"></i> Shloka of the Day
+                    </span>
+                    <span id="sotdRef" class="text-xs font-medium text-inkMuted dark:text-inkDarkMuted">Chapter 2, Verse 47</span>
+                </div>
+                <p id="sotdSanskrit" class="font-devanagari text-xl sm:text-2xl leading-relaxed text-ink dark:text-inkDark mb-3">
+                    <!-- Populated via JS -->
+                </p>
+                <p id="sotdTranslit" class="font-serif italic text-sm text-inkMuted dark:text-inkDarkMuted mb-5">
+                    <!-- Populated via JS -->
+                </p>
+                <p id="sotdSummary" class="text-sm sm:text-base leading-relaxed text-ink/90 dark:text-inkDark/90 mb-6 max-w-2xl">
+                    <!-- Populated via JS -->
+                </p>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="sotdReadBtn" class="btn-gloss px-5 py-2.5 text-sm font-medium rounded-xl flex items-center gap-2">
+                        Read All 6 Layers <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                    <button onclick="switchView('ask')" class="glass-card hover:border-saffron/40 px-4 py-2.5 text-ink dark:text-inkDark text-sm font-medium rounded-xl transition-all flex items-center gap-2">
+                        <i class="fa-regular fa-comment-dots text-saffron"></i> Reflect with Krishna
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigate by Topic / Emotion -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-serif text-lg font-medium text-ink dark:text-inkDark">What weighs on your mind?</h3>
+                    <button onclick="switchView('library')" class="text-xs text-saffron hover:underline font-medium">View all →</button>
+                </div>
+                <div id="topicChipsContainer" class="flex flex-wrap gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Quick Resume / Bookmarks Preview -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button onclick="openFilteredLibrary('bookmarks')" class="text-left p-5 glass-card rounded-2xl hover:border-saffron/50 hover:-translate-y-0.5 transition-all flex items-center justify-between group">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-inkMuted dark:text-inkDarkMuted mb-1">Saved</p>
+                        <h4 class="font-serif text-lg font-medium text-ink dark:text-inkDark">Bookmarked Verses</h4>
+                        <p class="text-xs text-inkMuted dark:text-inkDarkMuted mt-1" id="bookmarkCountLabel">0 verses saved</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+                        <i class="fa-regular fa-bookmark"></i>
+                    </div>
+                </button>
+                <button onclick="openFilteredLibrary('notes')" class="text-left p-5 glass-card rounded-2xl hover:border-saffron/50 hover:-translate-y-0.5 transition-all flex items-center justify-between group">
+                    <div>
+                        <p class="text-xs uppercase tracking-wider text-inkMuted dark:text-inkDarkMuted mb-1">Journal</p>
+                        <h4 class="font-serif text-lg font-medium text-ink dark:text-inkDark">Personal Notes</h4>
+                        <p class="text-xs text-inkMuted dark:text-inkDarkMuted mt-1" id="notesCountLabel">0 reflections written</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+                        <i class="fa-regular fa-pen-to-square"></i>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- LIBRARY VIEW (Chapters, Topics, Search) -->
+        <section id="view-library" class="hidden space-y-5 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-serif text-2xl font-medium text-ink dark:text-inkDark">Shloka Library</h2>
+                    <p class="text-xs text-inkMuted dark:text-inkDarkMuted mt-0.5" id="libraryCountSubtitle">Showing 18 curated verses • 18 Chapters (700 total)</p>
+                </div>
+                <button onclick="openAddShlokaModal()" class="self-start sm:self-auto px-3.5 py-2 bg-saffronSoft dark:bg-saffronDarkSoft text-saffron hover:bg-saffron hover:text-white rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Add Custom Shloka
+                </button>
+            </div>
+
+            <!-- Library Mode Toggle: Curated List vs Full 18 Chapters (700 Verses) -->
+            <div class="glass-card rounded-2xl p-1 flex gap-1">
+                <button id="libTabList" onclick="setLibraryMode('list')" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all btn-gloss">
+                    <i class="fa-solid fa-list-ul mr-1.5"></i> Curated & Saved
+                </button>
+                <button id="libTabChapters" onclick="setLibraryMode('chapters')" class="flex-1 py-2 px-3 rounded-xl text-xs font-medium transition-all text-inkMuted dark:text-inkDarkMuted hover:text-ink dark:hover:text-inkDark">
+                    <i class="fa-solid fa-book-open mr-1.5"></i> All 18 Chapters (700 Verses)
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div id="libraryListControls" class="space-y-4">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-inkMuted dark:text-inkDarkMuted text-sm"></i>
+                    <input type="text" id="librarySearchInput" oninput="renderLibraryList()" placeholder="Search by keyword, chapter (e.g. 2.47), or topic..." class="w-full pl-11 pr-10 py-3 glass-card rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-saffron/40 focus:border-saffron transition-all text-ink dark:text-inkDark placeholder:text-inkMuted/60">
+                    <button onclick="clearLibraryFilters()" id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-inkMuted hover:text-saffron p-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Filter Bar: Special & Chapters -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="libraryFilterBar">
+                    <!-- Populated via JS -->
+                </div>
+
+                <!-- Active Topic Banner -->
+                <div id="activeTopicBanner" class="hidden items-center justify-between bg-saffronSoft dark:bg-saffronDarkSoft border border-saffron/20 rounded-xl px-4 py-2.5 text-sm">
+                    <span class="text-saffron font-medium"><i class="fa-solid fa-filter text-xs mr-1.5"></i> Topic: <strong id="activeTopicName"></strong></span>
+                    <button onclick="clearLibraryFilters()" class="text-xs text-saffron underline hover:opacity-80">Clear filter</button>
+                </div>
+
+                <!-- Verse Cards List -->
+                <div id="libraryList" class="grid grid-cols-1 gap-3">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Full 18-Chapter Directory & 700-Verse Grid -->
+            <div id="chapterDirectorySection" class="hidden space-y-4 fade-in">
+                <div id="chapterDirectoryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <!-- Populated via JS -->
+                </div>
+                <div id="chapterVerseGridPanel" class="hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <button onclick="closeChapterVerseGrid()" class="inline-flex items-center gap-2 text-xs font-medium text-inkMuted dark:text-inkDarkMuted hover:text-saffron transition-colors">
+                            <i class="fa-solid fa-arrow-left text-[10px]"></i> All 18 Chapters
+                        </button>
+                        <span id="chapterGridBadge" class="text-[11px] font-medium text-saffron bg-saffronSoft dark:bg-saffronDarkSoft px-2.5 py-1 rounded-full"></span>
+                    </div>
+                    <div class="glass-card rounded-2xl p-4">
+                        <h3 id="chapterGridTitle" class="font-serif text-lg font-medium text-ink dark:text-inkDark"></h3>
+                        <p id="chapterGridSubtitle" class="text-xs text-inkMuted dark:text-inkDarkMuted mt-0.5 mb-3"></p>
+                        <div class="flex flex-wrap items-center gap-3 text-[11px] text-inkMuted dark:text-inkDarkMuted mb-4 pb-3 border-b border-borderLight/70 dark:border-borderDark/70">
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)]"></span> Offline Ready (Curated / Cached)</span>
+                            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-borderLight dark:border-borderDark bg-white/60 dark:bg-white/5"></span> Load On Demand (AI / Manual)</span>
+                        </div>
+                        <div id="verseNumbersGrid" class="grid grid-cols-5 sm:grid-cols-8 gap-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SHLOKA READER VIEW (6 Unique Layers of Wisdom) -->
+        <section id="view-reader" class="hidden space-y-6 fade-in">
+            <!-- Top Navigation inside Reader -->
+            <div class="flex items-center justify-between">
+                <button onclick="goBackFromReader()" class="inline-flex items-center gap-2 text-sm text-inkMuted dark:text-inkDarkMuted hover:text-saffron transition-colors">
+                    <i class="fa-solid fa-arrow-left text-xs"></i> Back
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="readerReadToggle" onclick="toggleCurrentRead()" class="px-3 py-1.5 rounded-full text-xs font-medium border transition-colors flex items-center gap-1.5">
+                        <i class="fa-regular fa-circle-check"></i> Mark Read
+                    </button>
+                    <button id="readerBookmarkToggle" onclick="toggleCurrentBookmark()" class="p-2 rounded-full border border-borderLight dark:border-borderDark text-inkMuted dark:text-inkDarkMuted hover:text-saffron transition-colors" title="Bookmark">
+                        <i class="fa-regular fa-bookmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Verse Header -->
+            <div class="glass-hero rounded-3xl p-6 sm:p-8 text-center">
+                <p id="readerRef" class="text-xs font-semibold uppercase tracking-widest text-saffron mb-3">Chapter 2 • Verse 47</p>
+                <p id="readerSanskrit" class="font-devanagari text-2xl sm:text-3xl leading-relaxed text-ink dark:text-inkDark mb-4"></p>
+                <p id="readerTranslit" class="font-serif italic text-sm sm:text-base text-inkMuted dark:text-inkDarkMuted max-w-2xl mx-auto mb-4"></p>
+                <div id="readerTopics" class="flex flex-wrap justify-center gap-1.5"></div>
+            </div>
+
+            <!-- 6 Layers Navigation Tabs -->
+            <div class="glass-card rounded-2xl p-1.5 flex overflow-x-auto no-scrollbar gap-1" id="layerTabs">
+                <button data-layer="sanskrit" onclick="selectLayer('sanskrit')" class="layer-tab flex-1 min-w-[95px] py-2 px-3 rounded-xl text-xs font-medium transition-all whitespace-nowrap">1. Shloka</button>
+                <button data-layer="context" onclick="selectLayer('context')" class="layer-tab flex-1 min-w-[95px] py-2 px-3 rounded-xl text-xs font-medium transition-all whitespace-nowrap">2. Context</button>
+                <button data-layer="explanation" onclick="selectLayer('explanation')" class="layer-tab flex-1 min-w-[105px] py-2 px-3 rounded-xl text-xs font-medium transition-all whitespace-nowrap">3. Explanation</button>
+                <button data-layer="personal" onclick="selectLayer('personal')" class="layer-tab flex-1 min-w-[105px] py-2 px-3 rounded-xl text-xs font-medium transition-all whitespace-nowrap">4. Personal</button>
+                <button data-layer="social" onclick="selectLayer('social')" class="layer-tab flex-1 min-w-[105px] py-2 px-3 rounded-xl text-xs font-medium transition-all whitespace-nowrap">5. Family/Social</button>
+                <button data-layer="professional" onclick="selectLayer('professional')" class="layer-tab flex-1 min-w-[105px] py-2 px-3 rounded-xl text-xs font-medium transition-all whitespace-nowrap">6. Work Life</button>
+            </div>
+
+            <!-- Active Layer Content Card -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 min-h-[180px]">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-borderLight/70 dark:border-borderDark/70">
+                    <div class="flex items-center gap-2.5">
+                        <span id="layerIcon" class="w-8 h-8 rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron flex items-center justify-center text-sm">
+                            <i class="fa-solid fa-om"></i>
+                        </span>
+                        <h3 id="layerTitle" class="font-serif text-lg sm:text-xl font-medium text-ink dark:text-inkDark">Sanskrit Shloka & Meaning</h3>
+                    </div>
+
+                    <!-- Voice / Read Aloud Quick Controls -->
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="toggleVoiceLanguage()" id="readerVoiceLangBtn" title="Switch Voice Language (English / Hindi)" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-borderLight dark:border-borderDark bg-parchment dark:bg-parchmentDark text-ink dark:text-inkDark hover:border-saffron transition-colors">
+                            EN
+                        </button>
+                        <button type="button" onclick="speakCurrentShlokaSanskrit()" title="Read Sanskrit Shloka (Hindi phonetics)" class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border border-borderLight dark:border-borderDark bg-parchment dark:bg-parchmentDark text-inkMuted dark:text-inkDarkMuted hover:text-saffron hover:border-saffron transition-colors flex items-center gap-1">
+                            <i class="fa-solid fa-om text-[10px]"></i> <span class="hidden sm:inline">Shloka</span>
+                        </button>
+                        <button type="button" id="readerPlayPauseBtn" onclick="toggleReadActiveLayer()" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-saffronSoft dark:bg-saffronDarkSoft text-saffron border border-saffron/20 hover:bg-saffron hover:text-white transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-volume-high text-[10px]"></i> <span>Listen</span>
+                        </button>
+                        <button type="button" id="readerStopBtn" onclick="stopSpeech()" title="Stop Audio" class="hidden p-1.5 w-7 h-7 rounded-full border border-borderLight dark:border-borderDark text-inkMuted dark:text-inkDarkMuted hover:text-saffron hover:border-saffron transition-colors flex items-center justify-center">
+                            <i class="fa-solid fa-stop text-[10px]"></i>
+                        </button>
+                    </div>
+                </div>
+                <div id="speechStatusBadge" class="hidden mb-3 inline-flex items-center gap-1.5 text-[11px] font-medium text-saffron bg-saffronSoft dark:bg-saffronDarkSoft px-2.5 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-saffron animate-pulse"></span>
+                    <span id="speechStatusText">Speaking...</span>
+                </div>
+                <div id="layerBody" class="text-sm sm:text-base leading-relaxed text-ink/90 dark:text-inkDark/90 space-y-3 font-serif">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Personal Reflection Notes (localStorage persisted) -->
+            <div class="glass-card rounded-3xl p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-serif text-base font-medium text-ink dark:text-inkDark flex items-center gap-2">
+                        <i class="fa-regular fa-pen-to-square text-saffron text-sm"></i> Personal Reflection Notes
+                    </h4>
+                    <div class="flex items-center gap-2">
+                        <span id="noteSavedIndicator" class="text-[11px] text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity">Saved locally</span>
+                        <button type="button" id="noteMicBtn" onclick="toggleVoiceDictation('note')" title="Dictate Note (Voice Input)" class="px-2.5 py-1 rounded-full text-[11px] font-medium border border-borderLight dark:border-borderDark bg-parchment dark:bg-parchmentDark text-inkMuted dark:text-inkDarkMuted hover:text-saffron hover:border-saffron transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-microphone text-[10px]"></i> <span id="noteMicLabel">Dictate</span>
+                        </button>
+                    </div>
+                </div>
+                <textarea id="readerNoteInput" oninput="handleNoteInput()" rows="4" placeholder="Write or dictate how this verse speaks to your life today..." class="w-full p-3.5 bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark rounded-2xl text-sm text-ink dark:text-inkDark placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-saffron/40 focus:border-saffron resize-y"></textarea>
+            </div>
+                <div id="layerBody" class="text-sm sm:text-base leading-relaxed text-ink/90 dark:text-inkDark/90 space-y-3 font-serif">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Personal Reflection Notes (localStorage persisted) -->
+            <div class="bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark rounded-3xl p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="font-serif text-base font-medium text-ink dark:text-inkDark flex items-center gap-2">
+                        <i class="fa-regular fa-pen-to-square text-saffron text-sm"></i> Personal Reflection Notes
+                    </h4>
+                    <span id="noteSavedIndicator" class="text-[11px] text-emerald-600 dark:text-emerald-400 opacity-0 transition-opacity">Saved locally</span>
+                </div>
+                <textarea id="readerNoteInput" oninput="handleNoteInput()" rows="4" placeholder="Write how this verse speaks to your life today..." class="w-full p-3.5 bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark rounded-2xl text-sm text-ink dark:text-inkDark placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-saffron/40 focus:border-saffron resize-y"></textarea>
+            </div>
+
+            <!-- Next / Prev Shloka Navigation -->
+            <div class="flex items-center justify-between pt-2">
+                <button id="prevVerseBtn" onclick="navigateVerse(-1)" class="px-4 py-2.5 rounded-xl bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark text-xs font-medium text-ink dark:text-inkDark hover:border-saffron/50 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-chevron-left text-[10px]"></i> Previous Verse
+                </button>
+                <button id="nextVerseBtn" onclick="navigateVerse(1)" class="px-4 py-2.5 rounded-xl bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark text-xs font-medium text-ink dark:text-inkDark hover:border-saffron/50 transition-colors flex items-center gap-2">
+                    Next Verse <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ASK KRISHNA VIEW (Text-Only Gemini Guidance Chat) -->
+        <section id="view-ask" class="hidden flex flex-col h-[calc(100vh-175px)] sm:h-[calc(100vh-165px)] fade-in">
+            <div class="mb-3 flex items-center justify-between">
+                <div>
+                    <h2 class="font-serif text-2xl font-medium text-ink dark:text-inkDark">Ask Krishna</h2>
+                    <p class="text-xs text-inkMuted dark:text-inkDarkMuted">Calm, text-only guidance grounded in the Bhagavad Gita</p>
+                </div>
+                <button onclick="clearChatHistory()" class="text-xs text-inkMuted hover:text-saffron px-2.5 py-1.5 rounded-lg border border-borderLight dark:border-borderDark">
+                    Clear chat
+                </button>
+            </div>
+
+            <!-- Chat Messages Container -->
+            <div id="chatMessages" class="flex-1 overflow-y-auto space-y-4 pr-1 pb-4">
+                <!-- Initial greeting populated via JS -->
+            </div>
+
+            <!-- Suggested Prompts -->
+            <div id="chatSuggestions" class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-1">
+                <button onclick="sendSuggestedPrompt('I am feeling anxious about the future and overthinking everything.')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron border border-saffron/20 hover:bg-saffron hover:text-white transition-colors">Anxiety & overthinking</button>
+                <button onclick="sendSuggestedPrompt('How do I stay calm when dealing with a difficult family member?')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron border border-saffron/20 hover:bg-saffron hover:text-white transition-colors">Family conflict</button>
+                <button onclick="sendSuggestedPrompt('I worked hard on something at work and it failed. How should I move forward?')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron border border-saffron/20 hover:bg-saffron hover:text-white transition-colors">Dealing with failure</button>
+                <button onclick="sendSuggestedPrompt('How can I find clarity about my dharma and purpose in life?')" class="shrink-0 text-xs px-3 py-1.5 rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron border border-saffron/20 hover:bg-saffron hover:text-white transition-colors">Finding purpose</button>
+            </div>
+
+            <!-- Input Form -->
+            <form onsubmit="handleChatSubmit(event)" class="flex items-end gap-2 glass-card rounded-2xl p-2">
+                <textarea id="chatInput" rows="1" placeholder="Share a dilemma, feeling, or question..." onkeydown="if(event.key==='Enter' && !event.shiftKey){event.preventDefault(); handleChatSubmit(event);}" class="flex-1 bg-transparent px-3 py-2 text-sm text-ink dark:text-inkDark placeholder:text-inkMuted/60 focus:outline-none resize-none max-h-28"></textarea>
+                <button type="button" id="chatMicBtn" onclick="toggleVoiceDictation('chat')" title="Speak Question (Voice Input)" class="w-10 h-10 rounded-xl bg-white/60 dark:bg-white/10 border border-borderLight dark:border-borderDark text-inkMuted dark:text-inkDarkMuted hover:text-saffron hover:border-saffron flex items-center justify-center shrink-0 transition-colors">
+                    <i class="fa-solid fa-microphone text-sm"></i>
+                </button>
+                <button type="submit" id="chatSendBtn" class="btn-gloss w-10 h-10 rounded-xl flex items-center justify-center shrink-0 disabled:opacity-50">
+                    <i class="fa-solid fa-paper-plane text-sm"></i>
+                </button>
+            </form>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (Mobile-first & clean) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-30 glass-bar border-t">
+        <div class="max-w-md mx-auto flex items-center justify-around h-16 px-2">
+            <button data-nav="home" onclick="switchView('home')" class="nav-btn flex flex-col items-center justify-center gap-1 flex-1 py-2 text-saffron transition-colors">
+                <i class="fa-solid fa-sun text-base"></i>
+                <span class="text-[10px] font-medium">Today</span>
+            </button>
+            <button data-nav="library" onclick="switchView('library')" class="nav-btn flex flex-col items-center justify-center gap-1 flex-1 py-2 text-inkMuted dark:text-inkDarkMuted transition-colors">
+                <i class="fa-solid fa-book-open text-base"></i>
+                <span class="text-[10px] font-medium">Library</span>
+            </button>
+            <button data-nav="ask" onclick="switchView('ask')" class="nav-btn flex flex-col items-center justify-center gap-1 flex-1 py-2 text-inkMuted dark:text-inkDarkMuted transition-colors">
+                <i class="fa-regular fa-comment-dots text-base"></i>
+                <span class="text-[10px] font-medium">Ask Krishna</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ADD CUSTOM SHLOKA MODAL -->
+    <div id="addShlokaModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-medium text-ink dark:text-inkDark">Add Custom Shloka</h3>
+                <button onclick="closeAddShlokaModal()" class="p-2 text-inkMuted hover:text-saffron"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="saveCustomShloka(event)" class="space-y-3.5 text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">Chapter *</label>
+                        <input type="number" id="customChapter" min="1" max="18" required placeholder="e.g. 2" class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">Verse *</label>
+                        <input type="number" id="customVerse" min="1" required placeholder="e.g. 50" class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">Topics (comma separated)</label>
+                    <input type="text" id="customTopics" placeholder="e.g. Self-Control, Detachment" class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">Sanskrit Shloka (Devanagari) *</label>
+                    <textarea id="customSanskrit" rows="2" required placeholder="बुद्धियुक्तो जहातीह..." class="w-full px-3 py-2 rounded-xl font-devanagari bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">Transliteration</label>
+                    <input type="text" id="customTranslit" placeholder="buddhi-yukto jahātīha..." class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">1. Meaning / Translation *</label>
+                    <textarea id="customMeaning" rows="2" required class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">2. Context</label>
+                    <textarea id="customContext" rows="2" class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">3. Explanation</label>
+                    <textarea id="customExplanation" rows="2" class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">4. Personal Life</label>
+                    <textarea id="customPersonal" rows="2" class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">5. Family & Social Life</label>
+                    <textarea id="customSocial" rows="2" class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-inkMuted dark:text-inkDarkMuted mb-1">6. Professional Life</label>
+                    <textarea id="customProfessional" rows="2" class="w-full px-3 py-2 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark focus:outline-none focus:border-saffron"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeAddShlokaModal()" class="px-4 py-2 rounded-xl border border-borderLight dark:border-borderDark text-xs font-medium">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-saffron text-white text-xs font-semibold hover:bg-saffronHover">Save Shloka</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SETTINGS & DATA MODAL -->
+    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="font-serif text-xl font-medium text-ink dark:text-inkDark">Settings & Data</h3>
+                <button onclick="closeSettingsModal()" class="p-2 text-inkMuted hover:text-saffron"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <!-- Global Voice Preferences -->
+            <div class="p-4 rounded-2xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark space-y-3">
+                <h4 class="text-xs font-semibold uppercase tracking-widest text-saffron flex items-center gap-1.5">
+                    <i class="fa-solid fa-volume-high text-[11px]"></i> Voice Preferences
+                </h4>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs text-ink dark:text-inkDark font-medium">Language (TTS & Mic)</span>
+                    <div class="flex rounded-xl overflow-hidden border border-borderLight dark:border-borderDark bg-cardLight dark:bg-cardDark p-0.5">
+                        <button type="button" id="prefLangEn" onclick="setVoiceLanguage('en')" class="px-3 py-1 rounded-lg text-xs font-medium transition-colors">English</button>
+                        <button type="button" id="prefLangHi" onclick="setVoiceLanguage('hi')" class="px-3 py-1 rounded-lg text-xs font-medium transition-colors">हिन्दी</button>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs text-ink dark:text-inkDark font-medium">Playback Speed</span>
+                    <div class="flex rounded-xl overflow-hidden border border-borderLight dark:border-borderDark bg-cardLight dark:bg-cardDark p-0.5">
+                        <button type="button" id="prefRate08" onclick="setVoiceRate(0.8)" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">0.8x</button>
+                        <button type="button" id="prefRate10" onclick="setVoiceRate(1.0)" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">1.0x</button>
+                        <button type="button" id="prefRate12" onclick="setVoiceRate(1.2)" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">1.2x</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gemini API Key & Model Switcher -->
+            <div class="p-4 rounded-2xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark space-y-3">
+                <h4 class="text-xs font-semibold uppercase tracking-widest text-saffron flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-[11px]"></i> Gemini AI Settings
+                </h4>
+                <div class="space-y-1.5">
+                    <label class="block text-xs text-ink dark:text-inkDark font-medium">API Key (Stored locally on device)</label>
+                    <input type="password" id="settingsApiKeyInput" oninput="saveGeminiSettings()" placeholder="Paste your Google AI Studio key..." class="w-full px-3 py-2 rounded-xl bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark text-xs text-ink dark:text-inkDark focus:outline-none focus:border-saffron">
+                    <p class="text-[10px] text-inkMuted dark:text-inkDarkMuted">Required only for Ask Krishna & loading non-bundled verses. Saved privately in localStorage.</p>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs text-ink dark:text-inkDark font-medium">Gemini Model</label>
+                    <select id="settingsModelSelect" onchange="handleModelSelectChange()" class="w-full px-3 py-2 rounded-xl bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark text-xs text-ink dark:text-inkDark focus:outline-none focus:border-saffron">
+                        <option value="gemini-3-flash-preview">gemini-3-flash-preview (Default)</option>
+                        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (High Free Quota / Fast)</option>
+                        <option value="gemini-3.8-flash">gemini-3.8-flash (Standard)</option>
+                        <option value="gemini-3.1-flash-lite-preview">gemini-3.1-flash-lite-preview</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <input type="text" id="settingsCustomModelInput" oninput="saveGeminiSettings()" placeholder="Enter custom model name (e.g. gemini-2.5-flash)" class="hidden w-full px-3 py-2 rounded-xl bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark text-xs text-ink dark:text-inkDark focus:outline-none focus:border-saffron mt-1.5">
+                </div>
+            </div>
+    <!-- On-Demand Verse Loader Modal -->
+    <div id="verseLoaderModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4 text-center">
+            <div class="w-12 h-12 mx-auto rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron flex items-center justify-center icon-glow">
+                <i id="verseLoaderIcon" class="fa-solid fa-om text-lg"></i>
+            </div>
+            <div>
+                <h3 id="verseLoaderTitle" class="font-serif text-xl font-medium text-ink dark:text-inkDark">Chapter 1, Verse 1</h3>
+                <p id="verseLoaderStatus" class="text-xs text-inkMuted dark:text-inkDarkMuted mt-1 leading-relaxed">
+                    This verse isn't saved offline yet. Fetch it once with Gemini AI and it will be cached on your device forever.
+                </p>
+            </div>
+            <div id="verseLoaderShimmer" class="hidden space-y-2.5 py-2">
+                <div class="h-3.5 bg-saffron/15 dark:bg-amber-400/15 rounded-full animate-pulse w-3/4 mx-auto"></div>
+                <div class="h-3 bg-saffron/10 dark:bg-amber-400/10 rounded-full animate-pulse w-full"></div>
+                <div class="h-3 bg-saffron/10 dark:bg-amber-400/10 rounded-full animate-pulse w-5/6 mx-auto"></div>
+            </div>
+            <div id="verseLoaderActions" class="flex flex-col gap-2 pt-1">
+                <button id="verseLoaderFetchBtn" onclick="fetchVerseOnDemand()" class="btn-gloss w-full py-2.5 px-4 rounded-xl text-sm font-medium flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> Load Verse & 6 Wisdom Layers
+                </button>
+                <button onclick="openManualAddForVerse()" class="w-full py-2 px-4 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark text-xs font-medium text-ink dark:text-inkDark hover:border-saffron transition-colors">
+                    Add Manually Instead
+                </button>
+                <button onclick="closeVerseLoaderModal()" class="text-xs text-inkMuted hover:text-saffron py-1">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (replaces alert()) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-ink dark:bg-inkDark text-parchment dark:text-parchmentDark px-4 py-2.5 rounded-full text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300">
+        Notification
+    </div>
+
+    <script>
+        /* -----------------------------------------------------------
+         * CURATED AUTHENTIC BHAGAVAD GITA SHLOKAS (18 Verses)
+         * Spanning Chapters 1, 2, 3, 4, 6, 11, 12, 16, 18
+         * ----------------------------------------------------------- */
+        const CORE_SHLOKAS = [
+            {
+                id: "1-28",
+                chapter: 1,
+                verse: 28,
+                topics: ["Grief", "Anxiety", "Overthinking"],
+                sanskrit: "दृष्ट्वेमं स्वजनं कृष्ण युयुत्सुं समुपस्थितम्।\nसीदन्ति मम गात्राणि मुखं च परिशुष्यति॥",
+                translit: "dṛṣṭvemaṁ svajanaṁ kṛṣṇa yuyutsuṁ samupasthitam |\nsīdanti mama gātrāṇi mukhaṁ ca pariśuṣyati ||",
+                meaning: "Seeing my own kinsmen arrayed here, eager to fight, O Krishna, my limbs give way and my mouth is completely parched.",
+                context: "Arjuna stands in the middle of the Kurukshetra battlefield, overwhelmed by emotional shock. His mind collapses when duty collides with deep attachment.",
+                explanation: "This verse honestly captures the physical weight of grief and moral anxiety. Before Krishna gives any philosophy, the Gita validates human vulnerability—that even a great warrior can freeze when overwhelmed.",
+                personal: "When anxiety strikes physically—tight chest, dry mouth, trembling—recognize it as a signal of inner conflict, not weakness. Pause before reacting.",
+                social: "Difficult conversations with loved ones can feel like a battlefield. Acknowledging our own fear helps us speak with compassion instead of bitterness.",
+                professional: "High-stakes decisions can trigger paralysis by analysis. Admit when you feel overwhelmed, step back, and seek steady counsel before acting."
+            },
+            {
+                id: "2-14",
+                chapter: 2,
+                verse: 14,
+                topics: ["Self-Control", "Grief", "Detachment"],
+                sanskrit: "मात्रास्पर्शास्तु कौन्तेय शीतोष्णसुखदुःखदाः।\nआगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत॥",
+                translit: "mātrā-sparśās tu kaunteya śītoṣṇa-sukha-duḥkha-dāḥ |\nāgamāpāyino 'nityās tāṁs titikṣasva bhārata ||",
+                meaning: "O son of Kunti, the contact between the senses and their objects brings cold and heat, pleasure and pain. They come and go and are impermanent; endure them with steadiness.",
+                context: "Seeing Arjuna's sorrow, Krishna introduces the fundamental truth of impermanence.",
+                explanation: "Just as seasons change without asking our permission, joy and sorrow pass through life. Suffering grows when we cling to pleasant moments or fight painfully against unpleasant ones.",
+                personal: "When going through a hard day, remind yourself gently: 'This too is weather; it will pass.' Resilience is built by witnessing discomfort calmly.",
+                social: "Conflicts and misunderstandings in families are often temporary storms. Practicing patience prevents small disagreements from leaving lasting scars.",
+                professional: "Market dips, criticism, and project setbacks are seasonal. Keep your focus steady rather than riding every emotional wave."
+            },
+            {
+                id: "2-47",
+                chapter: 2,
+                verse: 47,
+                topics: ["Anxiety", "Failure", "Detachment", "Overthinking"],
+                sanskrit: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥",
+                translit: "karmaṇy evādhikāras te mā phaleṣu kadācana |\nmā karma-phala-hetur bhūr mā te saṅgo 'stv akarmaṇi ||",
+                meaning: "You have a right to action alone, never to its fruits. Let not the fruit of action be your motive, nor let there be attachment to inaction.",
+                context: "Arjuna is paralyzed by fear of what the war's outcome will be. Krishna redirects his energy from the uncertain future to present effort.",
+                explanation: "This is the cornerstone of Karma Yoga. We control our effort, intention, and discipline—not the final result. Detaching from outcomes doesn't mean working lazily; it means working wholeheartedly without crippling anxiety.",
+                personal: "Release the habit of obsessing over 'What if it fails?' Pour your quiet energy into today's single honest task.",
+                social: "Love and serve your family without keeping a mental scorecard of what you expect in return. Unconditional care brings deep peace.",
+                professional: "Focus intensely on craft, integrity, and preparation rather than promotions, praise, or quarterly anxieties. Excellence follows calm focus."
+            },
+            {
+                id: "2-48",
+                chapter: 2,
+                verse: 48,
+                topics: ["Self-Control", "Failure", "Detachment"],
+                sanskrit: "योगस्थः कुरु कर्माणि सङ्गं त्यक्त्वा धनञ्जय।\nसिद्ध्यसिद्ध्योः समो भूत्वा समत्वं योग उच्यते॥",
+                translit: "yoga-sthaḥ kuru karmāṇi saṅgaṁ tyaktvā dhanañjaya |\nsiddhy-asiddhyoḥ samo bhūtvā samatvaṁ yoga ucyate ||",
+                meaning: "Perform your duties established in yoga, abandoning attachment, and remain even-minded in success and failure. Such equanimity is called yoga.",
+                context: "Right after defining Karma Yoga, Krishna defines what true 'Yoga' means in daily life.",
+                explanation: "Yoga is not merely posture or withdrawal from the world; it is equanimity—keeping a balanced heart whether things go your way or not.",
+                personal: "Protect your inner peace from both excessive pride after a win and crushing despair after a loss.",
+                social: "When others around you are panicking or celebrating wildly, being the calm, steady presence is one of the greatest gifts you can offer.",
+                professional: "Great leaders stay grounded during praise and composed during crises. Equanimity earns quiet, lasting trust."
+            },
+            {
+                id: "2-62",
+                chapter: 2,
+                verse: 62,
+                topics: ["Anger", "Self-Control", "Overthinking"],
+                sanskrit: "ध्यायतो विषयान्पुंसः सङ्गस्तेषूपजायते।\nसङ्गात्सञ्जायते कामः कामात्क्रोधोऽभिजायते॥",
+                translit: "dhyāyato viṣayān puṁsaḥ saṅgas teṣūpajāyate |\nsaṅgāt sañjāyate kāmaḥ kāmāt krodho 'bhijāyate ||",
+                meaning: "While contemplating objects of the senses, attachment develops; from attachment springs desire, and from unfulfilled desire arises anger.",
+                context: "Krishna maps out the exact psychological chain reaction that leads to anger and loss of peace.",
+                explanation: "Anger rarely appears out of nowhere. It begins with dwelling repeatedly on something we crave or expect. When reality interrupts that attachment, frustration turns into anger.",
+                personal: "Catch your mind early at the 'dwelling' stage. Notice when an annoyance is being replayed on a loop and gently shift your attention.",
+                social: "Before snapping at a spouse or friend, pause and ask: 'What hidden expectation of mine was just disappointed?'",
+                professional: "Office resentment often grows from dwelling on credit, fairness, or unstated expectations. Communicate clearly instead of brooding silently."
+            },
+            {
+                id: "2-70",
+                chapter: 2,
+                verse: 70,
+                topics: ["Self-Control", "Detachment", "Anxiety"],
+                sanskrit: "आपूर्यमाणमचलप्रतिष्ठं समुद्रमापः प्रविशन्ति यद्वत्।\nतद्वत्कामा यं प्रविशन्ति सर्वे स शान्तिमाप्नोति न कामकामी॥",
+                translit: "āpūryamāṇam acala-pratiṣṭhaṁ samudram āpaḥ praviśanti yadvat |\ntadvat kāmā yaṁ praviśanti sarve sa śāntim āpnoti na kāma-kāmī ||",
+                meaning: "As the ocean remains calm and unmoved though waters flow into it from all sides, so the person into whom desires enter without disturbing them attains peace—not the one who chases desires.",
+                context: "Krishna describes the inner stillness of a person with steady wisdom (Sthitaprajna).",
+                explanation: "Peace doesn't come from stopping the world from sending impulses, notifications, or temptations. It comes from developing an inner depth like the ocean that absorbs life's currents without overflowing.",
+                personal: "You don't need to act on every urge or thought that enters your mind. Let passing desires dissolve in quiet awareness.",
+                social: "Not every argument requires your defense. A deeply anchored person doesn't get swept away by others' moods.",
+                professional: "Constant emails, urgent pings, and shifting priorities are like rivers. Stay ocean-deep so your focus remains unbroken."
+            },
+            {
+                id: "3-19",
+                chapter: 3,
+                verse: 19,
+                topics: ["Purpose", "Detachment", "Leadership"],
+                sanskrit: "तस्मादसक्तः सततं कार्यं कर्म समाचर।\nअसक्तो ह्याचरन्कर्म परमाप्नोति पूरुषः॥",
+                translit: "tasmād asaktaḥ satataṁ kāryaṁ karma samācara |\nasakto hy ācaran karma param āpnoti pūruṣaḥ ||",
+                meaning: "Therefore, without attachment, constantly perform the duty that is to be done; for by acting without attachment, one attains the highest.",
+                context: "Arjuna wonders if renouncing action altogether is better than working in a complex world.",
+                explanation: "Krishna rejects escapism. Real spiritual maturity is expressed through engaged, selfless action—doing what needs to be done cleanly and consistently.",
+                personal: "Build simple daily habits without chasing instant validation. Consistency without ego transforms character.",
+                social: "Show up reliably for the people you love without expecting applause.",
+                professional: "True professionalism is doing the right work thoroughly even when nobody is watching."
+            },
+            {
+                id: "3-21",
+                chapter: 3,
+                verse: 21,
+                topics: ["Leadership", "Purpose", "Self-Control"],
+                sanskrit: "यद्यदाचरति श्रेष्ठस्तत्तदेवेतरो जनः।\nस यत्प्रमाणं कुरुते लोकस्तदनुवर्तते॥",
+                translit: "yad yad ācarati śreṣṭhas tat tad evetaro janaḥ |\nsa yat pramāṇaṁ kurute lokas tad anuvartate ||",
+                meaning: "Whatever a great person does, others follow; whatever standards they set by their example, the world adopts.",
+                context: "Krishna explains the silent responsibility that comes with influence and leadership.",
+                explanation: "People rarely learn from lectures; they learn from watching how you behave under pressure. Your daily conduct quietly shapes the culture around you.",
+                personal: "Be the standard you wish to see—in patience, honesty, and discipline—starting with yourself.",
+                social: "Children and family absorb our tone and habits far more than our advice. Model calm respect.",
+                professional: "Leadership is lived, not announced. How you treat junior colleagues and handle mistakes sets the true culture of your team."
+            },
+            {
+                id: "3-35",
+                chapter: 3,
+                verse: 35,
+                topics: ["Purpose", "Failure", "Ego"],
+                sanskrit: "श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात्।\nस्वधर्मे निधनं श्रेयः परधर्मो भयावहः॥",
+                translit: "śreyān sva-dharmo viguṇaḥ para-dharmāt sv-anuṣṭhitāt |\nsva-dharme nidhanaṁ śreyaḥ para-dharmo bhayāvahaḥ ||",
+                meaning: "It is better to perform one's own duty imperfectly than to perform another's duty perfectly. Following another's path brings fear and inner conflict.",
+                context: "Krishna urges Arjuna not to abandon his own authentic role simply because another path looks easier or safer.",
+                explanation: "Comparison steals peace. Imitating someone else's life, career, or temperament creates constant insecurity. Your imperfect authenticity is far more fulfilling than someone else's perfection.",
+                personal: "Honor your unique strengths and pace. Let go of envying someone else's timeline.",
+                social: "Don't compare your family or relationships to curated images of others. Nurture what is uniquely yours.",
+                professional: "Choose work aligned with your core nature rather than chasing prestige that empties you out."
+            },
+            {
+                id: "4-7",
+                chapter: 4,
+                verse: 7,
+                topics: ["Purpose", "Leadership", "Grief"],
+                sanskrit: "यदा यदा हि धर्मस्य ग्लानिर्भवति भारत।\nअभ्युत्थानमधर्मस्य तदात्मानं सृजाम्यहम्॥",
+                translit: "yadā yadā hi dharmasya glānir bhavati bhārata |\nabhyutthānam adharmasya tadātmānaṁ sṛjāmy aham ||",
+                meaning: "Whenever righteousness declines and unrighteousness rises, O Bharata, then I manifest Myself.",
+                context: "Krishna reassures Arjuna that the moral order of the universe is never permanently lost.",
+                explanation: "When integrity feels scarce and darkness seems loud, goodness awakens to restore balance. Hope is grounded in a deeper moral rhythm.",
+                personal: "In your own low seasons, trust that clarity and renewal always return when you stay aligned with truth.",
+                social: "Stand gently yet firmly for kindness and fairness in your community, even when cynicism feels easier.",
+                professional: "Every ethical choice you make—refusing shortcuts, speaking truthfully—restores dharma in your workplace."
+            },
+            {
+                id: "6-5",
+                chapter: 6,
+                verse: 5,
+                topics: ["Self-Control", "Failure", "Overthinking"],
+                sanskrit: "उद्धरेदात्मनात्मानं नात्मानमवसादयेत्।\nआत्मैव ह्यात्मनो बन्धुरात्मैव रिपुरात्मनः॥",
+                translit: "uddhared ātmanātmānaṁ nātmānam avasādayet |\nātmaiva hy ātmano bandhur ātmaiva ripur ātmanaḥ ||",
+                meaning: "Let a person lift themselves by their own mind, and never degrade themselves; for the mind alone is the friend of the self, and the mind alone is the enemy.",
+                context: "In the chapter on meditation, Krishna places inner responsibility firmly in our own hands.",
+                explanation: "An undisciplined, self-critical mind acts like a relentless enemy, sabotaging our peace. A calm, compassionate, trained mind becomes our greatest lifelong ally.",
+                personal: "Notice how you speak to yourself after a mistake. Shift from harsh self-condemnation to quiet, encouraging correction.",
+                social: "Take ownership of your emotional state instead of expecting others to always fix your mood.",
+                professional: "Self-belief paired with honest reflection is the foundation of sustainable growth. Stop undermining your own work with negative loops."
+            },
+            {
+                id: "6-26",
+                chapter: 6,
+                verse: 26,
+                topics: ["Overthinking", "Anxiety", "Self-Control"],
+                sanskrit: "यतो यतो निश्चरति मनश्चञ्चलमस्थिरम्।\nततस्ततो नियम्यैतदात्मन्येव वशं नयेत्॥",
+                translit: "yato yato niścarati manaś cañcalam asthiram |\ntatas tato niyamyaitad ātmany eva vaśaṁ nayet ||",
+                meaning: "Wherever the restless and unsteady mind wanders, from there one should gently restrain it and bring it back under the control of the Self.",
+                context: "Arjuna complains that the mind is as hard to control as the wind. Krishna gives a practical, gentle technique.",
+                explanation: "Meditation and focus aren't about forcing the mind never to wander. They are about noticing when it drifts—and patiently bringing it back, again and again, without frustration.",
+                personal: "When overthinking spirals at night, gently return to your breath or a single calming phrase. Repeat patiently.",
+                social: "Practice truly listening when someone speaks. Each time your mind jumps to your reply, gently bring it back to them.",
+                professional: "Deep work is simply the repeated act of noticing distraction and returning to the task in front of you."
+            },
+            {
+                id: "11-33",
+                chapter: 11,
+                verse: 33,
+                topics: ["Ego", "Leadership", "Purpose"],
+                sanskrit: "तस्मात्त्वमुत्तिष्ठ यशो लभस्व जित्वा शत्रून्भुङ्क्ष्व राज्यं समृद्धम्।\nमयैवैते निहताः पूर्वमेव निमित्तमात्रं भव सव्यसाचिन्॥",
+                translit: "tasmāt tvam uttiṣṭha yaśo labhasva jitvā śatrūn bhuṅkṣva rājyaṁ samṛddham |\nmayaivaite nihatāḥ pūrvam eva nimitta-mātraṁ bhava savyasācin ||",
+                meaning: "Therefore arise, win glory, conquer your foes, and enjoy a prosperous kingdom. Be merely an instrument in My hands.",
+                context: "After revealing the vast Universal Form, Krishna dissolves Arjuna's illusion of being the sole doer.",
+                explanation: "Much of our stress comes from carrying the ego-burden of 'Everything depends on me.' Recognizing ourselves as a humble instrument frees us to act with courage and zero arrogance.",
+                personal: "Do your sincere part, then let life carry the weight of what is beyond your control.",
+                social: "When helping someone, remember you are simply a channel of care—let go of trying to play savior.",
+                professional: "Lead with humility. Success is rarely the work of one ego; it is always a convergence of many forces."
+            },
+            {
+                id: "12-13",
+                chapter: 12,
+                verse: 13,
+                topics: ["Anger", "Ego", "Self-Control"],
+                sanskrit: "अद्वेष्टा सर्वभूतानां मैत्रः करुण एव च।\nनिर्ममो निरहङ्कारः समदुःखसुखः क्षमी॥",
+                translit: "adveṣṭā sarva-bhūtānāṁ maitraḥ karuṇa eva ca |\nnirmamo nirahaṅkāraḥ sama-duḥkha-sukhaḥ kṣamī ||",
+                meaning: "One who bears no ill will toward any being, who is friendly and compassionate, free from possessiveness and ego, even-minded in joy and sorrow, and forgiving—such a devotee is dear to Me.",
+                context: "Arjuna asks what qualities define true devotion. Krishna describes a deeply humane, gentle personality.",
+                explanation: "Spirituality isn't measured by rituals alone, but by the absence of hatred, the warmth of friendliness, and the strength to forgive.",
+                personal: "Practice releasing quiet grudges. Forgiveness frees your own mind far more than it excuses the other person.",
+                social: "Lead relationships with warmth, empathy, and non-possessiveness. Love breathes best without control.",
+                professional: "A compassionate, ego-free colleague brings psychological safety and trust into every room they enter."
+            },
+            {
+                id: "16-1",
+                chapter: 16,
+                verse: 1,
+                topics: ["Self-Control", "Leadership", "Purpose"],
+                sanskrit: "अभयं सत्त्वसंशुद्धिर्ज्ञानयोगव्यवस्थितिः।\nदानं दमश्च यज्ञश्च स्वाध्यायस्तप आर्जवम्॥",
+                translit: "abhayaṁ sattva-saṁśuddhir jñāna-yoga-vyavasthitiḥ |\ndānaṁ damaś ca yajñaś ca svādhyāyas tapa ārjavam ||",
+                meaning: "Fearlessness, purity of heart, steadfastness in knowledge and yoga, charity, self-control, sacrifice, self-study, austerity, and straightforwardness—these are divine qualities.",
+                context: "Krishna opens the chapter on divine and destructive tendencies by listing the very first virtue: fearlessness.",
+                explanation: "Fearlessness (Abhayam) isn't the absence of danger; it is freedom from inner cowardice. Together with honesty, generosity, and self-study, it builds a resilient, peaceful life.",
+                personal: "Cultivate daily 'Svadhyaya'—quiet self-study and reflection. It steadily clears mental fog.",
+                social: "Straightforwardness (Arjavam)—saying what you mean kindly without hidden games—strengthens every bond.",
+                professional: "Integrity and fearlessness in speaking up for what is right are the rarest and most respected leadership traits."
+            },
+            {
+                id: "16-21",
+                chapter: 16,
+                verse: 21,
+                topics: ["Anger", "Ego", "Self-Control"],
+                sanskrit: "त्रिविधं नरकस्येदं द्वारं नाशनमात्मनः।\nकामः क्रोधस्तथा लोभस्तस्मादेतत्त्रयं त्यजेत्॥",
+                translit: "tri-vidhaṁ narakasyedaṁ dvāraṁ nāśanam ātmanaḥ |\nkāmaḥ krodhas tathā lobhas tasmād etat trayaṁ tyajet ||",
+                meaning: "There are three gates to self-destruction: lust (excessive craving), anger, and greed. Therefore, one should abandon these three.",
+                context: "Krishna warns clearly against the three inner impulses that quietly erode human dignity and peace.",
+                explanation: "Hell isn't just a distant place; it is the restless mental state created when we are ruled by insatiable craving, reactive anger, or endless greed.",
+                personal: "When you feel restless, check which of the three is knocking: craving more, resenting something, or refusing to let go.",
+                social: "Greed for being 'right' and reactive anger destroy close relationships faster than outside crises ever could.",
+                professional: "Sustainable careers are built on contentment and ethics. Shortcuts driven by greed always carry hidden costs."
+            },
+            {
+                id: "18-63",
+                chapter: 18,
+                verse: 63,
+                topics: ["Purpose", "Overthinking", "Leadership"],
+                sanskrit: "इति ते ज्ञानमाख्यातं गुह्याद्गुह्यतरं मया।\nविमृश्यैतदशेषेण यथेच्छसि तथा कुरु॥",
+                translit: "iti te jñānam ākhyātaṁ guhyād guhyataraṁ mayā |\nvimṛśyaitad aśeṣeṇa yathecchasi tathā kuru ||",
+                meaning: "Thus I have declared to you wisdom more secret than all secrets. Reflect on it fully, and then do as you wish.",
+                context: "After 18 chapters of deep teaching, Krishna grants Arjuna complete freedom of choice.",
+                explanation: "True wisdom never coerces. Krishna respects human agency—he invites us to think deeply, weigh everything with clarity, and make our own conscious choice.",
+        const CHAPTERS_META = [
+            { ch: 1, title: "Arjuna Vishada Yoga", subtitle: "The Yoga of Arjuna's Dejection", verses: 47 },
+            { ch: 2, title: "Sankhya Yoga", subtitle: "The Eternal Reality & Karma Yoga", verses: 72 },
+            { ch: 3, title: "Karma Yoga", subtitle: "The Path of Selfless Action", verses: 43 },
+            { ch: 4, title: "Jnana Karma Sanyasa", subtitle: "Wisdom in Action", verses: 42 },
+            { ch: 5, title: "Karma Sanyasa Yoga", subtitle: "Renunciation with Action", verses: 29 },
+            { ch: 6, title: "Dhyana Yoga", subtitle: "The Path of Meditation", verses: 47 },
+            { ch: 7, title: "Jnana Vijnana Yoga", subtitle: "Knowledge & Realization", verses: 30 },
+            { ch: 8, title: "Aksara Brahma Yoga", subtitle: "The Imperishable Absolute", verses: 28 },
+            { ch: 9, title: "Raja Vidya Yoga", subtitle: "The Sovereign Secret", verses: 34 },
+            { ch: 10, title: "Vibhuti Yoga", subtitle: "Divine Glories", verses: 42 },
+            { ch: 11, title: "Visvarupa Darsana", subtitle: "The Universal Form", verses: 55 },
+            { ch: 12, title: "Bhakti Yoga", subtitle: "The Path of Devotion", verses: 20 },
+            { ch: 13, title: "Ksetra Ksetrajna", subtitle: "The Field & the Knower", verses: 35 },
+            { ch: 14, title: "Gunatraya Vibhaga", subtitle: "The Three Modes of Nature", verses: 27 },
+            { ch: 15, title: "Purusottama Yoga", subtitle: "The Supreme Person", verses: 20 },
+            { ch: 16, title: "Daivasura Sampad", subtitle: "Divine & Demonic Qualities", verses: 24 },
+            { ch: 17, title: "Sraddhatraya Vibhaga", subtitle: "The Threefold Faith", verses: 28 },
+            { ch: 18, title: "Moksa Sanyasa Yoga", subtitle: "Liberation & Surrender", verses: 78 }
+        ];
+
+        const MODEL_OPTIONS = [
+            { value: "gemini-3-flash-preview", label: "gemini-3-flash-preview (Default)" },
+            { value: "gemini-3.5-flash-lite", label: "gemini-3.5-flash-lite (High Free Quota / Fast)" },
+            { value: "gemini-3.8-flash", label: "gemini-3.8-flash (Standard)" },
+            { value: "gemini-3.1-flash-lite-preview", label: "gemini-3.1-flash-lite-preview" }
+        ];
+
+        /* -----------------------------------------------------------
+         * STATE & LOCAL STORAGE
+         * ----------------------------------------------------------- */
+        const STORAGE_KEY = "gita_study_personal_v1";
+
+        let state = {
+            customShlokas: [],
+            bookmarks: [],       // array of verse ids
+            read: [],            // array of verse ids
+            notes: {},           // { id: "note text" }
+            darkMode: false,
+            chatHistory: [],     // { role: 'user'|'model'|'error', text: string, retryPrompt?: string }
+            voiceLang: 'en',     // 'en' | 'hi'
+            voiceRate: 1.0,      // 0.8 | 1.0 | 1.2
+            apiKey: '',
+            geminiModel: 'gemini-3-flash-preview',
+            customModel: ''
+        };
+
+        let currentView = 'home';
+        let previousView = 'home';
+        let libraryMode = 'list'; // 'list' | 'chapters'
+        let activeChapterGrid = null;
+        let pendingVerseLoad = null; // { chapter, verse }
+        let activeFilter = 'all'; // 'all', 'bookmarks', 'notes', or chapter number string
+        let activeTopic = null;
+        let currentShlokaId = null;
+        let currentLayer = 'sanskrit';
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn("Could not load state", e);
+            }
+            if (state.darkMode) {
+                document.documentElement.classList.add('dark');
+                updateThemeIcon();
+            }
+        }
+
+        function getActiveGeminiModel() {
+            if (state.geminiModel === 'custom' && state.customModel && state.customModel.trim()) {
+                return state.customModel.trim();
+            }
+            return state.geminiModel && state.geminiModel !== 'custom'
+                ? state.geminiModel
+                : 'gemini-3-flash-preview';
+        }
+
+        function saveGeminiSettings() {
+            const keyEl = document.getElementById('settingsApiKeyInput');
+            const selEl = document.getElementById('settingsModelSelect');
+            const customEl = document.getElementById('settingsCustomModelInput');
+            if (keyEl) state.apiKey = keyEl.value.trim();
+            if (selEl) state.geminiModel = selEl.value;
+            if (customEl) state.customModel = customEl.value.trim();
+            saveState();
+        }
+
+        function handleModelSelectChange() {
+            const selEl = document.getElementById('settingsModelSelect');
+            const customEl = document.getElementById('settingsCustomModelInput');
+            if (selEl && customEl) {
+                customEl.classList.toggle('hidden', selEl.value !== 'custom');
+            }
+            saveGeminiSettings();
+            showToast(`Model set to ${getActiveGeminiModel()}`);
+        }
+
+        function loadGeminiSettingsUI() {
+            const keyEl = document.getElementById('settingsApiKeyInput');
+            const selEl = document.getElementById('settingsModelSelect');
+            const customEl = document.getElementById('settingsCustomModelInput');
+            if (keyEl) keyEl.value = state.apiKey || '';
+            if (selEl) selEl.value = state.geminiModel || 'gemini-3-flash-preview';
+            if (customEl) {
+                customEl.value = state.customModel || '';
+                customEl.classList.toggle('hidden', selEl.value !== 'custom');
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("Could not save state", e);
+            }
+        }
+
+        function getAllShlokas() {
+            return [...CORE_SHLOKAS, ...state.customShlokas].sort((a, b) => {
+                if (a.chapter !== b.chapter) return a.chapter - b.chapter;
+                return a.verse - b.verse;
+            });
+        }
+
+        /* -----------------------------------------------------------
+         * INITIALIZATION
+         * ----------------------------------------------------------- */
+        function setupDynamicManifest() {
+            try {
+                const iconUrl = new URL('icon.png', window.location.href).href;
+                const manifest = {
+                    name: 'Gita Study',
+                    short_name: 'Gita Study',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    background_color: '#FAF4EB',
+                    theme_color: '#C2591A',
+                    icons: [
+                        { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestLink = document.getElementById('pwa-manifest');
+                if (manifestLink) {
+                    manifestLink.setAttribute('href', URL.createObjectURL(blob));
+                }
+            } catch (e) {
+                console.warn('Could not build dynamic PWA manifest:', e);
+            }
+        }
+
+        function getAvatarHTML() {
+            return `
+                <div class="w-8 h-8 rounded-full overflow-hidden bg-saffronSoft dark:bg-saffronDarkSoft text-saffron flex items-center justify-center shrink-0 mt-0.5 icon-glow">
+                    <img src="icon.png" alt="Krishna" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';">
+                    <span class="hidden font-devanagari font-semibold text-sm leading-none">ॐ</span>
+                </div>
+            `;
+        }
+
+        window.onload = () => {
+            setupDynamicManifest();
+            loadState();
+            initVoices();
+            updateVoiceUI();
+            renderHome();
+            renderLibraryFilterBar();
+            renderChatHistory();
+        };
+
+        /* -----------------------------------------------------------
+         * WEB SPEECH API: TEXT-TO-SPEECH (EN / HI)
+         * ----------------------------------------------------------- */
+        function initVoices() {
+            if (!('speechSynthesis' in window)) return;
+            const load = () => {
+                availableVoices = window.speechSynthesis.getVoices() || [];
+            };
+            load();
+            if (window.speechSynthesis.onvoiceschanged !== undefined) {
+                window.speechSynthesis.onvoiceschanged = load;
+            }
+        }
+
+        function pickBestVoice(langCode) {
+            if (!availableVoices.length && 'speechSynthesis' in window) {
+                availableVoices = window.speechSynthesis.getVoices() || [];
+            }
+            if (langCode === 'hi') {
+                return (
+                    availableVoices.find(v => v.lang.toLowerCase() === 'hi-in') ||
+                    availableVoices.find(v => v.lang.toLowerCase().startsWith('hi')) ||
+                    null
+                );
+            }
+            return (
+                availableVoices.find(v => v.lang.toLowerCase() === 'en-in') ||
+                availableVoices.find(v => v.lang.toLowerCase() === 'en-us') ||
+                availableVoices.find(v => v.lang.toLowerCase().startsWith('en')) ||
+                null
+            );
+        }
+
+        function setVoiceLanguage(lang) {
+            state.voiceLang = lang;
+            saveState();
+            updateVoiceUI();
+            stopSpeech();
+            showToast(lang === 'hi' ? 'Voice set to Hindi (hi-IN)' : 'Voice set to English');
+        }
+
+        function toggleVoiceLanguage() {
+            setVoiceLanguage(state.voiceLang === 'hi' ? 'en' : 'hi');
+        }
+
+        function setVoiceRate(rate) {
+            state.voiceRate = rate;
+            saveState();
+            updateVoiceUI();
+            showToast(`Playback speed: ${rate}x`);
+        }
+
+        function updateVoiceUI() {
+            const isHi = state.voiceLang === 'hi';
+            const readerLangBtn = document.getElementById('readerVoiceLangBtn');
+            if (readerLangBtn) {
+                readerLangBtn.textContent = isHi ? 'हिन्दी' : 'EN';
+            }
+
+            const prefEn = document.getElementById('prefLangEn');
+            const prefHi = document.getElementById('prefLangHi');
+            if (prefEn && prefHi) {
+                prefEn.className = `px-3 py-1 rounded-lg text-xs font-medium transition-colors ${!isHi ? 'bg-saffron text-white' : 'text-inkMuted dark:text-inkDarkMuted'}`;
+                prefHi.className = `px-3 py-1 rounded-lg text-xs font-medium transition-colors ${isHi ? 'bg-saffron text-white' : 'text-inkMuted dark:text-inkDarkMuted'}`;
+            }
+
+            [0.8, 1.0, 1.2].forEach(r => {
+                const id = r === 0.8 ? 'prefRate08' : (r === 1.0 ? 'prefRate10' : 'prefRate12');
+                const btn = document.getElementById(id);
+                if (btn) {
+                    const active = Number(state.voiceRate) === r;
+                    btn.className = `px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${active ? 'bg-saffron text-white' : 'text-inkMuted dark:text-inkDarkMuted'}`;
+                }
+            });
+
+            updateSpeechButtonsUI();
+        }
+
+        function updateSpeechButtonsUI() {
+            const playPauseBtn = document.getElementById('readerPlayPauseBtn');
+            const stopBtn = document.getElementById('readerStopBtn');
+            const statusBadge = document.getElementById('speechStatusBadge');
+            const statusText = document.getElementById('speechStatusText');
+
+            if (playPauseBtn && stopBtn && statusBadge) {
+                if (isSpeaking && activeChatSpeakIndex === null) {
+                    stopBtn.classList.remove('hidden');
+                    stopBtn.classList.add('flex');
+                    statusBadge.classList.remove('hidden');
+                    statusBadge.classList.add('inline-flex');
+                    if (isPaused) {
+                        playPauseBtn.innerHTML = '<i class="fa-solid fa-play text-[10px]"></i> <span>Resume</span>';
+                        if (statusText) statusText.textContent = 'Paused';
+                    } else {
+                        playPauseBtn.innerHTML = '<i class="fa-solid fa-pause text-[10px]"></i> <span>Pause</span>';
+                        if (statusText) statusText.textContent = 'Speaking...';
+                    }
+                } else {
+                    playPauseBtn.innerHTML = '<i class="fa-solid fa-volume-high text-[10px]"></i> <span>Listen</span>';
+                    stopBtn.classList.add('hidden');
+                    stopBtn.classList.remove('flex');
+                    statusBadge.classList.add('hidden');
+                    statusBadge.classList.remove('inline-flex');
+                }
+            }
+        }
+
+        function speakText(text, langOverride = null, chatIdx = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Text-to-Speech is not supported in this browser.');
+                return;
+            }
+            const cleanText = (text || '').trim();
+            if (!cleanText) return;
+
+            stopSpeech();
+
+            const targetLang = langOverride || state.voiceLang || 'en';
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = targetLang === 'hi' ? 'hi-IN' : 'en-IN';
+            utterance.rate = Number(state.voiceRate) || 1.0;
+
+            const chosenVoice = pickBestVoice(targetLang);
+            if (chosenVoice) {
+                utterance.voice = chosenVoice;
+                utterance.lang = chosenVoice.lang;
+            }
+
+            isSpeaking = true;
+            isPaused = false;
+            activeChatSpeakIndex = chatIdx;
+
+            utterance.onend = () => {
+                isSpeaking = false;
+                isPaused = false;
+                activeChatSpeakIndex = null;
+                updateSpeechButtonsUI();
+                if (currentView === 'ask') renderChatHistory();
+            };
+
+            utterance.onerror = () => {
+                isSpeaking = false;
+                isPaused = false;
+                activeChatSpeakIndex = null;
+                updateSpeechButtonsUI();
+                if (currentView === 'ask') renderChatHistory();
+            };
+
+            window.speechSynthesis.speak(utterance);
+            updateSpeechButtonsUI();
+            if (currentView === 'ask') renderChatHistory();
+        }
+
+        function speakCurrentShlokaSanskrit() {
+            const s = getAllShlokas().find(item => item.id === currentShlokaId);
+            if (!s) return;
+            speakText(s.sanskrit, 'hi', null);
+        }
+
+        function toggleReadActiveLayer() {
+            if (!('speechSynthesis' in window)) {
+                showToast('Text-to-Speech is not supported in this browser.');
+                return;
+            }
+            if (isSpeaking && activeChatSpeakIndex === null) {
+                if (isPaused) {
+                    window.speechSynthesis.resume();
+                    isPaused = false;
+                } else {
+                    window.speechSynthesis.pause();
+                    isPaused = true;
+                }
+                updateSpeechButtonsUI();
+                return;
+            }
+
+            const s = getAllShlokas().find(item => item.id === currentShlokaId);
+            if (!s) return;
+
+            let textToRead = '';
+            if (currentLayer === 'sanskrit') {
+                textToRead = state.voiceLang === 'hi' ? s.sanskrit : s.meaning;
+            } else {
+                textToRead = s[currentLayer] || s.meaning;
+            }
+            speakText(textToRead, state.voiceLang, null);
+        }
+
+        function toggleChatSpeech(idx) {
+            if (isSpeaking && activeChatSpeakIndex === idx) {
+                stopSpeech();
+                return;
+            }
+            const msg = state.chatHistory[idx];
+            if (!msg || !msg.text) return;
+            speakText(msg.text, state.voiceLang, idx);
+        }
+
+        function stopSpeech() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            isSpeaking = false;
+            isPaused = false;
+            activeChatSpeakIndex = null;
+            updateSpeechButtonsUI();
+            if (currentView === 'ask') renderChatHistory();
+        }
+
+        /* -----------------------------------------------------------
+         * WEB SPEECH API: SPEECH-TO-TEXT (VOICE INPUT)
+         * ----------------------------------------------------------- */
+        function toggleVoiceDictation(target) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                showToast('Voice input is not supported in this browser. Try Chrome or Edge.');
+                return;
+            }
+
+            // If already listening to this target, stop it
+            if (activeMicTarget === target && recognition) {
+                stopVoiceDictation();
+                return;
+            }
+
+            // Stop any other active mic or speech output
+            stopVoiceDictation();
+            stopSpeech();
+
+            activeMicTarget = target;
+            if (target === 'note') {
+                noteBaseText = document.getElementById('readerNoteInput').value;
+            } else if (target === 'chat') {
+                chatBaseText = document.getElementById('chatInput').value;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = state.voiceLang === 'hi' ? 'hi-IN' : 'en-IN';
+            recognition.continuous = target === 'note';
+            recognition.interimResults = true;
+
+            recognition.onstart = () => {
+                updateMicUI();
+                showToast(state.voiceLang === 'hi' ? 'Listening (Hindi)...' : 'Listening (English)...');
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = 0; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                const clean = transcript.trim();
+                if (target === 'note') {
+                    const input = document.getElementById('readerNoteInput');
+                    input.value = noteBaseText ? `${noteBaseText} ${clean}` : clean;
+                    handleNoteInput();
+                } else if (target === 'chat') {
+                    const input = document.getElementById('chatInput');
+                    input.value = chatBaseText ? `${chatBaseText} ${clean}` : clean;
+                }
+            };
+
+            recognition.onerror = (event) => {
+                if (event.error !== 'no-speech' && event.error !== 'aborted') {
+                    showToast(`Voice input error: ${event.error}`);
+                }
+                stopVoiceDictation();
+            };
+
+            recognition.onend = () => {
+                activeMicTarget = null;
+                recognition = null;
+                updateMicUI();
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                stopVoiceDictation();
+                showToast('Could not start microphone.');
+            }
+        }
+
+        function stopVoiceDictation() {
+            if (recognition) {
+                try { recognition.stop(); } catch (e) {}
+                recognition = null;
+            }
+            activeMicTarget = null;
+            updateMicUI();
+        }
+
+        function updateMicUI() {
+            const chatMicBtn = document.getElementById('chatMicBtn');
+            const noteMicBtn = document.getElementById('noteMicBtn');
+            const noteMicLabel = document.getElementById('noteMicLabel');
+
+            if (chatMicBtn) {
+                if (activeMicTarget === 'chat') {
+                    chatMicBtn.className = 'w-10 h-10 rounded-xl bg-red-500 text-white animate-pulse flex items-center justify-center shrink-0 transition-colors';
+                } else {
+                    chatMicBtn.className = 'w-10 h-10 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark text-inkMuted dark:text-inkDarkMuted hover:text-saffron hover:border-saffron flex items-center justify-center shrink-0 transition-colors';
+                }
+            }
+
+            if (noteMicBtn && noteMicLabel) {
+                if (activeMicTarget === 'note') {
+                    noteMicBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-red-500 text-white animate-pulse transition-colors flex items-center gap-1.5';
+                    noteMicLabel.textContent = 'Listening...';
+                } else {
+                    noteMicBtn.className = 'px-2.5 py-1 rounded-full text-[11px] font-medium border border-borderLight dark:border-borderDark bg-parchment dark:bg-parchmentDark text-inkMuted dark:text-inkDarkMuted hover:text-saffron hover:border-saffron transition-colors flex items-center gap-1.5';
+                    noteMicLabel.textContent = 'Dictate';
+                }
+            }
+        }
+
+        /* -----------------------------------------------------------
+         * NAVIGATION & VIEWS
+         * ----------------------------------------------------------- */
+        function switchView(viewName) {
+            stopSpeech();
+            stopVoiceDictation();
+            if (viewName !== 'reader') {
+                previousView = viewName;
+            }
+            currentView = viewName;
+
+            ['home', 'library', 'reader', 'ask'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            // Update bottom nav highlights
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const target = btn.getAttribute('data-nav');
+                if (target === viewName || (viewName === 'reader' && target === previousView)) {
+                    btn.classList.add('text-saffron');
+                    btn.classList.remove('text-inkMuted', 'dark:text-inkDarkMuted');
+                } else {
+                    btn.classList.remove('text-saffron');
+                    btn.classList.add('text-inkMuted', 'dark:text-inkDarkMuted');
+                }
+            });
+
+            if (viewName === 'home') renderHome();
+            if (viewName === 'library') renderLibraryList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goBackFromReader() {
+            switchView(previousView || 'library');
+        }
+
+        /* -----------------------------------------------------------
+         * HOME VIEW & SHLOKA OF THE DAY
+         * ----------------------------------------------------------- */
+        function getShlokaOfTheDay() {
+            const all = getAllShlokas();
+            const now = new Date();
+            const dayIndex = Math.floor(now.getTime() / (1000 * 60 * 60 * 24));
+            return all[dayIndex % all.length];
+        }
+
+        function renderHome() {
+            const all = getAllShlokas();
+            // Date label
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            document.getElementById('currentDateLabel').textContent = new Date().toLocaleDateString('en-US', options);
+
+            // Progress
+            const readCount = state.read.filter(id => all.some(s => s.id === id)).length;
+            const pct = all.length ? Math.round((readCount / all.length) * 100) : 0;
+            document.getElementById('progressText').textContent = `${readCount} / ${all.length}`;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+
+            // Counts
+            const bmCount = state.bookmarks.length;
+            document.getElementById('bookmarkCountLabel').textContent = `${bmCount} ${bmCount === 1 ? 'verse' : 'verses'} saved`;
+            const noteCount = Object.values(state.notes).filter(t => t && t.trim().length > 0).length;
+            document.getElementById('notesCountLabel').textContent = `${noteCount} ${noteCount === 1 ? 'reflection' : 'reflections'} written`;
+
+            // Shloka of the Day
+            const sotd = getShlokaOfTheDay();
+            document.getElementById('sotdRef').textContent = `Chapter ${sotd.chapter}, Verse ${sotd.verse}`;
+            document.getElementById('sotdSanskrit').innerText = sotd.sanskrit;
+            document.getElementById('sotdTranslit').innerText = sotd.translit;
+            document.getElementById('sotdSummary').innerText = sotd.meaning;
+        function setLibraryMode(mode) {
+            libraryMode = mode;
+            const listTab = document.getElementById('libTabList');
+            const chTab = document.getElementById('libTabChapters');
+            const listCtrl = document.getElementById('libraryListControls');
+            const chSec = document.getElementById('chapterDirectorySection');
+
+            if (mode === 'chapters') {
+                chTab.className = "flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all btn-gloss";
+                listTab.className = "flex-1 py-2 px-3 rounded-xl text-xs font-medium transition-all text-inkMuted dark:text-inkDarkMuted hover:text-ink dark:hover:text-inkDark";
+                listCtrl.classList.add('hidden');
+                chSec.classList.remove('hidden');
+                renderChapterDirectory();
+            } else {
+                listTab.className = "flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all btn-gloss";
+                chTab.className = "flex-1 py-2 px-3 rounded-xl text-xs font-medium transition-all text-inkMuted dark:text-inkDarkMuted hover:text-ink dark:hover:text-inkDark";
+                chSec.classList.add('hidden');
+                listCtrl.classList.remove('hidden');
+                renderLibraryList();
+            }
+        }
+
+        function renderChapterDirectory() {
+            const gridEl = document.getElementById('chapterDirectoryGrid');
+            const panelEl = document.getElementById('chapterVerseGridPanel');
+            if (activeChapterGrid) {
+                gridEl.classList.add('hidden');
+                panelEl.classList.remove('hidden');
+                renderChapterVerseGrid(activeChapterGrid);
+                return;
+            }
+            gridEl.classList.remove('hidden');
+            panelEl.classList.add('hidden');
+
+            const all = getAllShlokas();
+            gridEl.innerHTML = CHAPTERS_META.map(meta => {
+                const offlineCount = all.filter(s => s.chapter === meta.ch).length;
+                return `
+                    <button onclick="openChapterVerseGrid(${meta.ch})" class="text-left glass-card rounded-2xl p-3.5 hover:border-saffron/50 hover:-translate-y-0.5 transition-all group">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-xs font-semibold text-saffron">Chapter ${meta.ch}</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-saffronSoft dark:bg-saffronDarkSoft text-saffron font-medium">${offlineCount}/${meta.verses}</span>
+                        </div>
+                        <p class="font-serif text-sm font-medium text-ink dark:text-inkDark truncate">${meta.title}</p>
+                        <p class="text-[10px] text-inkMuted dark:text-inkDarkMuted truncate mt-0.5">${meta.subtitle}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openChapterVerseGrid(chNum) {
+            activeChapterGrid = chNum;
+            renderChapterDirectory();
+        }
+
+        function closeChapterVerseGrid() {
+            activeChapterGrid = null;
+            renderChapterDirectory();
+        }
+
+        function renderChapterVerseGrid(chNum) {
+            const meta = CHAPTERS_META.find(c => c.ch === chNum);
+            if (!meta) return;
+            const all = getAllShlokas();
+            const cachedVerses = new Map();
+            all.filter(s => s.chapter === chNum).forEach(s => cachedVerses.set(s.verse, s));
+
+            document.getElementById('chapterGridTitle').textContent = `Chapter ${meta.ch}: ${meta.title}`;
+            document.getElementById('chapterGridSubtitle').textContent = `${meta.subtitle} • ${meta.verses} total verses`;
+            document.getElementById('chapterGridBadge').textContent = `${cachedVerses.size} / ${meta.verses} Offline Ready`;
+
+            const grid = document.getElementById('verseNumbersGrid');
+            let html = '';
+            for (let v = 1; v <= meta.verses; v++) {
+                const existing = cachedVerses.get(v);
+                if (existing) {
+                    const isRead = state.read.includes(existing.id);
+                    html += `
+                        <button onclick="openReader('${existing.id}')" class="relative h-11 rounded-xl font-medium text-xs glass-card border-amber-400/60 dark:border-amber-400/40 text-ink dark:text-inkDark hover:border-saffron transition-all flex items-center justify-center shadow-[0_0_12px_-4px_rgba(251,191,36,0.45)]">
+                            ${v}
+                            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${isRead ? 'bg-emerald-500' : 'bg-amber-400'}"></span>
+                        </button>
+                    `;
+                } else {
+                    html += `
+                        <button onclick="promptVerseLoad(${meta.ch}, ${v})" class="h-11 rounded-xl font-medium text-xs bg-white/45 dark:bg-white/5 border border-borderLight dark:border-borderDark text-inkMuted dark:text-inkDarkMuted hover:border-saffron hover:text-saffron transition-all flex items-center justify-center">
+                            ${v}
+                        </button>
+                    `;
+                }
+            }
+            grid.innerHTML = html;
+        }
+
+        function promptVerseLoad(chapter, verse) {
+            pendingVerseLoad = { chapter, verse };
+            document.getElementById('verseLoaderTitle').textContent = `Chapter ${chapter}, Verse ${verse}`;
+            const hasKey = Boolean(state.apiKey && state.apiKey.trim());
+            document.getElementById('verseLoaderStatus').textContent = hasKey
+                ? `This verse isn't saved offline yet. Load it once with ${getActiveGeminiModel()} and it will be cached permanently on your device.`
+                : `Add your free Gemini API key in Settings to load Chapter ${chapter}, Verse ${verse} with all 6 wisdom layers, or add it manually below.`;
+            document.getElementById('verseLoaderShimmer').classList.add('hidden');
+            document.getElementById('verseLoaderActions').classList.remove('hidden');
+            document.getElementById('verseLoaderFetchBtn').innerHTML = hasKey
+                ? `<i class="fa-solid fa-wand-magic-sparkles text-xs"></i> Load Verse & 6 Wisdom Layers`
+                : `<i class="fa-solid fa-key text-xs"></i> Open Settings to Add API Key`;
+            document.getElementById('verseLoaderFetchBtn').onclick = hasKey
+                ? fetchVerseOnDemand
+                : () => { closeVerseLoaderModal(); openSettingsModal(); };
+            document.getElementById('verseLoaderModal').classList.remove('hidden');
+        }
+
+        function closeVerseLoaderModal() {
+            document.getElementById('verseLoaderModal').classList.add('hidden');
+        }
+
+        function openManualAddForVerse() {
+            if (!pendingVerseLoad) return;
+            const { chapter, verse } = pendingVerseLoad;
+            closeVerseLoaderModal();
+            openAddShlokaModal();
+            document.getElementById('customChapter').value = chapter;
+            document.getElementById('customVerse').value = verse;
+        }
+
+        async function fetchVerseOnDemand() {
+            if (!pendingVerseLoad) return;
+            const { chapter, verse } = pendingVerseLoad;
+            const statusEl = document.getElementById('verseLoaderStatus');
+            const shimmerEl = document.getElementById('verseLoaderShimmer');
+            const actionsEl = document.getElementById('verseLoaderActions');
+
+            statusEl.textContent = `Fetching Bhagavad Gita ${chapter}.${verse} using ${getActiveGeminiModel()}...`;
+            shimmerEl.classList.remove('hidden');
+            actionsEl.classList.add('hidden');
+
+            try {
+                const model = getActiveGeminiModel();
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${state.apiKey.trim()}`;
+                const prompt = `Provide authentic Bhagavad Gita Chapter ${chapter}, Verse ${verse} with accurate Sanskrit Devanagari text, IAST transliteration, clear English translation, relevant life/emotion topics, and concise practical wisdom across 5 layers (context, explanation, personal, social, professional).`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: {
+                        responseMimeType: "application/json",
+                        responseSchema: {
+                            type: "OBJECT",
+                            properties: {
+                                sanskrit: { type: "STRING" },
+                                translit: { type: "STRING" },
+                                meaning: { type: "STRING" },
+                                topics: { type: "ARRAY", items: { type: "STRING" } },
+                                context: { type: "STRING" },
+                                explanation: { type: "STRING" },
+                                personal: { type: "STRING" },
+                                social: { type: "STRING" },
+                                professional: { type: "STRING" }
+                            },
+                            required: ["sanskrit", "meaning", "context", "explanation", "personal", "social", "professional"]
+                        }
+                    }
+                };
+
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data?.error?.message || `HTTP ${res.status}`);
+                }
+                const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!jsonText) throw new Error("Empty response received from model.");
+                const parsed = JSON.parse(jsonText);
+
+                const newId = `cached-${chapter}-${verse}`;
+                const newShloka = {
+                    id: newId,
+                    chapter,
+                    verse,
+                    custom: true,
+                    topics: Array.isArray(parsed.topics) && parsed.topics.length ? parsed.topics : ["Wisdom"],
+                    sanskrit: parsed.sanskrit || "",
+                    translit: parsed.translit || "",
+                    meaning: parsed.meaning || "",
+                    context: parsed.context || "",
+                    explanation: parsed.explanation || "",
+                    personal: parsed.personal || "",
+                    social: parsed.social || "",
+                    professional: parsed.professional || ""
+                };
+
+                // Replace if exists, otherwise add
+                state.customShlokas = state.customShlokas.filter(s => !(s.chapter === chapter && s.verse === verse));
+                state.customShlokas.push(newShloka);
+                saveState();
+                closeVerseLoaderModal();
+                renderLibraryFilterBar();
+                if (activeChapterGrid === chapter) renderChapterVerseGrid(chapter);
+                showToast(`Cached Chapter ${chapter}, Verse ${verse} offline`);
+                openReader(newId);
+            } catch (err) {
+                shimmerEl.classList.add('hidden');
+                actionsEl.classList.remove('hidden');
+                statusEl.textContent = `Could not load verse: ${err.message}. You can switch models in Settings or add it manually.`;
+            }
+        }
+
+        /* -----------------------------------------------------------
+         * "ASK KRISHNA" GEMINI API CHAT (Text-Only + Error Recovery)
+         * ----------------------------------------------------------- */
+        function renderChatHistory() {
+            const container = document.getElementById('chatMessages');
+            if (state.chatHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="flex gap-3 items-start max-w-[90%]">
+                        ${getAvatarHTML()}
+                        <div class="glass-card rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed text-ink dark:text-inkDark">
+                            <p class="font-serif">Welcome, dear friend. Share whatever weighs on your heart—stress, relationships, uncertainty, or duty—and I will reflect with you through the timeless wisdom of the Bhagavad Gita.</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = state.chatHistory.map((msg, idx) => {
+                if (msg.role === 'user') {
+                    return `
+                        <div class="flex justify-end">
+                            <div class="btn-gloss rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm leading-relaxed max-w-[85%]">
+                                ${escapeHtml(msg.text)}
+                            </div>
+                        </div>
+                    `;
+                }
+                if (msg.role === 'error') {
+                    const currentModel = getActiveGeminiModel();
+                    const optionsHtml = MODEL_OPTIONS.map(m =>
+                        `<option value="${m.value}" ${m.value === currentModel ? 'selected' : ''}>${m.label}</option>`
+                    ).join('');
+                    return `
+                        <div class="flex gap-3 items-start max-w-[95%]">
+                            <div class="w-8 h-8 rounded-full bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0 mt-0.5 border border-red-200 dark:border-red-800/50">
+                                <i class="fa-solid fa-triangle-exclamation text-xs"></i>
+                            </div>
+                            <div class="glass-card border-red-300/70 dark:border-red-800/50 rounded-2xl rounded-tl-sm px-4 py-3 text-xs space-y-2.5 flex-1">
+                                <p class="font-semibold text-red-600 dark:text-red-400">API Error (${escapeHtml(currentModel)})</p>
+                                <p class="text-ink/80 dark:text-inkDark/80 leading-relaxed">${escapeHtml(msg.text)}</p>
+                                <div class="flex flex-wrap items-center gap-2 pt-1">
+                                    <select id="retryModelSelect-${idx}" class="px-2.5 py-1.5 rounded-xl bg-parchment dark:bg-parchmentDark border border-borderLight dark:border-borderDark text-[11px] text-ink dark:text-inkDark focus:outline-none focus:border-saffron">
+                                        ${optionsHtml}
+                                    </select>
+                                    <button type="button" onclick="switchModelAndRetry(${idx})" class="btn-gloss px-3 py-1.5 rounded-xl text-[11px] font-semibold flex items-center gap-1.5">
+                                        <i class="fa-solid fa-rotate-right text-[10px]"></i> Switch Model & Retry
+                                    </button>
+                                    <button type="button" onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-xl border border-borderLight dark:border-borderDark text-[11px] text-inkMuted hover:text-saffron">
+                                        API Key
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+                const speakingThis = isSpeaking && activeChatSpeakIndex === idx;
+                return `
+                    <div class="flex gap-3 items-start max-w-[92%]">
+                        ${getAvatarHTML()}
+                        <div class="space-y-1.5 flex-1">
+                            <div class="glass-card rounded-2xl rounded-tl-sm px-4 py-3 text-sm leading-relaxed text-ink dark:text-inkDark whitespace-pre-wrap font-serif">${escapeHtml(msg.text)}</div>
+                            <button type="button" onclick="toggleChatSpeech(${idx})" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${speakingThis ? 'btn-gloss border-transparent' : 'glass-card text-inkMuted dark:text-inkDarkMuted hover:text-saffron hover:border-saffron'}">
+                                <i class="fa-solid ${speakingThis ? 'fa-stop' : 'fa-volume-high'} text-[10px]"></i>
+                                <span>${speakingThis ? 'Stop' : 'Listen'}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function switchModelAndRetry(errorIdx) {
+            const msg = state.chatHistory[errorIdx];
+            if (!msg || !msg.retryPrompt) return;
+            const sel = document.getElementById(`retryModelSelect-${errorIdx}`);
+            if (sel) {
+                state.geminiModel = sel.value;
+                state.customModel = '';
+                saveState();
+                showToast(`Switched to ${sel.value}. Retrying...`);
+            }
+            const promptText = msg.retryPrompt;
+            state.chatHistory.splice(errorIdx, 1);
+            saveState();
+            renderChatHistory();
+            await runChatRequest(promptText);
+        }
+
+        async function handleChatSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            state.chatHistory.push({ role: 'user', text });
+            saveState();
+            renderChatHistory();
+            await runChatRequest(text);
+        }
+
+        async function runChatRequest(text) {
+            const btn = document.getElementById('chatSendBtn');
+            btn.disabled = true;
+
+            const container = document.getElementById('chatMessages');
+            const loadingId = 'chat-loading-' + Date.now();
+            container.insertAdjacentHTML('beforeend', `
+                <div id="${loadingId}" class="flex gap-3 items-start max-w-[90%]">
+                    ${getAvatarHTML()}
+                    <div class="glass-card rounded-2xl rounded-tl-sm px-4 py-3 text-xs italic text-inkMuted dark:text-inkDarkMuted">
+                        Contemplating with ${escapeHtml(getActiveGeminiModel())}...
+                    </div>
+                </div>
+            `);
+            container.scrollTop = container.scrollHeight;
+
+            try {
+                const reply = await callGeminiGita(text);
+                state.chatHistory.push({ role: 'model', text: reply });
+                saveState();
+            } catch (err) {
+                state.chatHistory.push({
+                    role: 'error',
+                    text: err.message || "Could not connect to Gemini API. Check your API key or try switching models.",
+                    retryPrompt: text
+                });
+                saveState();
+            } finally {
+                const loader = document.getElementById(loadingId);
+                if (loader) loader.remove();
+                btn.disabled = false;
+                renderChatHistory();
+            }
+        }
+
+        async function callGeminiGita(userPrompt) {
+            const apiKey = (state.apiKey || "").trim();
+            const model = getActiveGeminiModel();
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `You are a serene, compassionate, wise guide inspired by Shri Krishna's teachings in the Bhagavad Gita.
+When the user shares a life dilemma, emotion, or question:
+1. Acknowledge their feeling warmly and without judgment.
+2. Reference 1–2 specific, authentic Bhagavad Gita verses (always include exact Chapter & Verse, e.g., Chapter 2, Verse 47).
+3. Explain the teaching simply and clearly.
+4. Offer 1–2 gentle, practical steps they can apply today.
+Keep your tone peaceful, grounded, concise, and free of preachiness.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            const response = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                const reason = result?.error?.message || `HTTP ${response.status} error`;
+                throw new Error(reason);
+            }
+            const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!replyText) throw new Error("Empty response from Gemini API.");
+            return replyText;
+        }
+
+        async function fetchWithBackoff(url, options, retries = 3, delay = 1000) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const res = await fetch(url, options);
+                    if (res.ok) return res;
+                    if (res.status !== 429 && res.status < 500) return res;
+                } catch (err) {
+                    if (i === retries - 1) throw err;
+                }
+                await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
+            }
+            throw new Error("Max retries reached");
+        }
+
+        function clearChatHistory() {
+            stopSpeech();
+            stopVoiceDictation();
+            state.chatHistory = [];
+            saveState();
+            renderChatHistory();
+            showToast("Chat cleared");
+        }
+
+        /* -----------------------------------------------------------
+         * ADD CUSTOM SHLOKA MODAL
+         * ----------------------------------------------------------- */
+        function openAddShlokaModal() {
+            stopSpeech();
+            stopVoiceDictation();
+            document.getElementById('addShlokaModal').classList.remove('hidden');
+        }
+        function closeAddShlokaModal() {
+            document.getElementById('addShlokaModal').classList.add('hidden');
+        }
+
+        function saveCustomShloka(e) {
+            e.preventDefault();
+            const chapter = parseInt(document.getElementById('customChapter').value, 10);
+            const verse = parseInt(document.getElementById('customVerse').value, 10);
+            const topicsRaw = document.getElementById('customTopics').value;
+            const topics = topicsRaw ? topicsRaw.split(',').map(t => t.trim()).filter(Boolean) : ['Personal Study'];
+
+            const newShloka = {
+                id: `custom-${chapter}-${verse}-${Date.now()}`,
+                chapter,
+                verse,
+                custom: true,
+                topics,
+                sanskrit: document.getElementById('customSanskrit').value.trim(),
+                translit: document.getElementById('customTranslit').value.trim(),
+                meaning: document.getElementById('customMeaning').value.trim(),
+                context: document.getElementById('customContext').value.trim(),
+                explanation: document.getElementById('customExplanation').value.trim(),
+                personal: document.getElementById('customPersonal').value.trim(),
+                social: document.getElementById('customSocial').value.trim(),
+                professional: document.getElementById('customProfessional').value.trim()
+            };
+
+            state.customShlokas.push(newShloka);
+            saveState();
+            closeAddShlokaModal();
+            e.target.reset();
+            renderLibraryFilterBar();
+            showToast(`Added Chapter ${chapter}, Verse ${verse}`);
+            openReader(newShloka.id);
+        }
+
+        /* -----------------------------------------------------------
+         * SETTINGS, DARK MODE & EXPORT/IMPORT JSON
+         * ----------------------------------------------------------- */
+        function toggleDarkMode() {
+            state.darkMode = !state.darkMode;
+            document.documentElement.classList.toggle('dark', state.darkMode);
+            updateThemeIcon();
+            saveState();
+        }
+
+        function updateThemeIcon() {
+            const btn = document.getElementById('themeToggleBtn');
+            btn.innerHTML = state.darkMode
+                ? '<i class="fa-regular fa-sun text-sm text-saffron"></i>'
+                : '<i class="fa-regular fa-moon text-sm"></i>';
+        }
+
+        function openSettingsModal() {
+            stopSpeech();
+            stopVoiceDictation();
+            updateVoiceUI();
+            loadGeminiSettingsUI();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function exportDataJSON() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `gita-study-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup exported as JSON");
+        }
+
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    state = {
+                        ...state,
+                        customShlokas: Array.isArray(imported.customShlokas) ? imported.customShlokas : state.customShlokas,
+                        bookmarks: Array.isArray(imported.bookmarks) ? imported.bookmarks : state.bookmarks,
+                        read: Array.isArray(imported.read) ? imported.read : state.read,
+                        notes: imported.notes && typeof imported.notes === 'object' ? { ...state.notes, ...imported.notes } : state.notes
+                    };
+                    saveState();
+                    renderHome();
+                    renderLibraryFilterBar();
+                    if (currentView === 'library') renderLibraryList();
+                    closeSettingsModal();
+                    showToast("Backup imported successfully");
+                } catch (err) {
+                    showToast("Invalid JSON backup file");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        /* -----------------------------------------------------------
+         * UTILITIES
+         * ----------------------------------------------------------- */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.opacity = '1';
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.style.opacity = '0';
+            }, 2200);
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
