@@ -673,6 +673,41 @@
                         <button type="button" id="prefRate12" onclick="setVoiceRate(1.2)" class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">1.2x</button>
                     </div>
                 </div>
+                <div class="space-y-1.5 pt-1 border-t border-borderLight/60 dark:border-borderDark/60">
+                    <label class="block text-xs text-ink dark:text-inkDark font-medium">Tone / Mood</label>
+                    <select id="settingsVoiceToneSelect" onchange="setVoiceTone(this.value)" class="w-full px-3 py-2 rounded-xl bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark text-xs text-ink dark:text-inkDark focus:outline-none focus:border-saffron">
+                        <option value="serene">Serene &amp; Soothing (Gentle pacing, deeper warmth)</option>
+                        <option value="reflective">Warm &amp; Reflective (Soft, contemplative pauses)</option>
+                        <option value="clear">Clear &amp; Steady (Balanced, crisp cadence)</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs text-ink dark:text-inkDark font-medium">English Voice</label>
+                    <div class="flex gap-1.5">
+                        <select id="settingsEnVoiceSelect" onchange="setSelectedVoice('en', this.value)" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark text-[11px] text-ink dark:text-inkDark focus:outline-none focus:border-saffron">
+                            <option value="">Auto (Best soothing English voice)</option>
+                        </select>
+                        <button type="button" onclick="testSelectedVoice('en')" class="shrink-0 px-2.5 py-2 rounded-xl bg-saffronSoft dark:bg-saffronDarkSoft text-saffron text-[11px] font-semibold hover:bg-saffron hover:text-white transition-colors">
+                            Test
+                        </button>
+                    </div>
+                </div>
+                <div class="space-y-1.5">
+                    <label class="block text-xs text-ink dark:text-inkDark font-medium">Hindi Voice (हिन्दी / Sanskrit)</label>
+                    <div class="flex gap-1.5">
+                        <select id="settingsHiVoiceSelect" onchange="setSelectedVoice('hi', this.value)" class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-cardLight dark:bg-cardDark border border-borderLight dark:border-borderDark text-[11px] text-ink dark:text-inkDark focus:outline-none focus:border-saffron">
+                            <option value="">Auto (Verified Hindi voice only)</option>
+                        </select>
+                        <button type="button" onclick="testSelectedVoice('hi')" class="shrink-0 px-2.5 py-2 rounded-xl bg-saffronSoft dark:bg-saffronDarkSoft text-saffron text-[11px] font-semibold hover:bg-saffron hover:text-white transition-colors">
+                            Test
+                        </button>
+                    </div>
+                    <p id="settingsHiVoiceNotice" class="hidden text-[10px] leading-relaxed text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/50 rounded-xl px-2.5 py-2">
+                        No Hindi (<code>hi-IN</code>) voice was found on this device. To enable natural Hindi &amp; Sanskrit reading:<br>
+                        &bull; <strong>iOS / macOS:</strong> Settings &rarr; Accessibility &rarr; Spoken Content &rarr; Voices &rarr; Hindi.<br>
+                        &bull; <strong>Android / Chrome:</strong> Settings &rarr; System &rarr; Languages &amp; Input &rarr; Text-to-speech &rarr; Install Hindi voice pack.
+                    </p>
+                </div>
             </div>
 
             <!-- Gemini API Key & Model Switcher -->
@@ -1066,6 +1101,9 @@
             chatHistory: [],
             voiceLang: 'en',
             voiceRate: 1.0,
+            voiceTone: 'serene',
+            enVoiceURI: '',
+            hiVoiceURI: '',
             apiKey: '',
             geminiModel: 'gemini-3-flash-preview',
             customModel: ''
@@ -1086,6 +1124,9 @@
         let isSpeaking = false;
         let isPaused = false;
         let activeChatSpeakIndex = null;
+        let speechQueue = [];
+        let speechTimer = null;
+        let speechSessionId = 0;
         let recognition = null;
         let activeMicTarget = null;
         let noteBaseText = '';
@@ -1219,13 +1260,39 @@
         });
 
         /* -----------------------------------------------------------
-         * WEB SPEECH API: TEXT-TO-SPEECH (EN / HI)
+         * WEB SPEECH API: SOOTHING PROSODY & STRICT HINDI ENGINE
          * ----------------------------------------------------------- */
+        const HINDI_VOICE_KEYWORDS = [
+            'lekha', 'google हिन्दी', 'hindi', 'swara', 'madhur',
+            'hemant', 'kalpana', 'aditi', 'priya', 'raveena', 'neerja'
+        ];
+
+        const ENGLISH_VOICE_PRIORITY = [
+            'samantha enhanced', 'samantha', 'ava', 'zoe', 'allison',
+            'karen', 'moira', 'google uk english female', 'google us english',
+            'microsoft aria', 'microsoft jenny', 'microsoft neerja',
+            'rishi', 'veena', 'tessa', 'serena', 'martha', 'libby'
+        ];
+
+        const TONE_PRESETS = {
+            serene:     { rateMult: 0.96, pitchOffset: -0.02, pauseMult: 1.15 },
+            reflective: { rateMult: 0.92, pitchOffset: -0.04, pauseMult: 1.25 },
+            clear:      { rateMult: 1.02, pitchOffset:  0.00, pauseMult: 0.90 }
+        };
+
+        const CONTEXT_PROSODY = {
+            shloka:     { rateFactor: 0.80, pitch: 0.92 },
+            warm:       { rateFactor: 0.90, pitch: 0.95 },
+            grounded:   { rateFactor: 0.94, pitch: 0.96 },
+            krishna:    { rateFactor: 0.88, pitch: 0.94 }
+        };
+
         function initVoices() {
             try {
                 if (!('speechSynthesis' in window)) return;
                 const load = function() {
                     availableVoices = window.speechSynthesis.getVoices() || [];
+                    populateVoicePickers();
                 };
                 load();
                 if (window.speechSynthesis.onvoiceschanged !== undefined) {
@@ -1236,23 +1303,162 @@
             }
         }
 
+        function isGenuineHindiVoice(v) {
+            if (!v) return false;
+            const lang = (v.lang || '').toLowerCase();
+            const name = (v.name || '').toLowerCase();
+            // Exclude non-Hindi Indian languages even if name overlaps (e.g. Neerja is en-IN)
+            if (lang.indexOf('hi') === 0) return true;
+            if (lang.indexOf('en') === 0 && name.indexOf('hindi') === -1) return false;
+            return HINDI_VOICE_KEYWORDS.some(function(kw) {
+                return name.indexOf(kw) !== -1;
+            });
+        }
+
+        function isEnglishVoice(v) {
+            if (!v) return false;
+            return (v.lang || '').toLowerCase().indexOf('en') === 0;
+        }
+
+        function getEnglishVoicesRanked() {
+            const list = (availableVoices || []).filter(isEnglishVoice);
+            return list.sort(function(a, b) {
+                const score = function(v) {
+                    const name = (v.name || '').toLowerCase();
+                    let s = 0;
+                    if (name.indexOf('enhanced') !== -1 || name.indexOf('premium') !== -1 ||
+                        name.indexOf('natural') !== -1 || name.indexOf('neural') !== -1) {
+                        s += 100;
+                    }
+                    for (let i = 0; i < ENGLISH_VOICE_PRIORITY.length; i++) {
+                        if (name.indexOf(ENGLISH_VOICE_PRIORITY[i]) !== -1) {
+                            s += (50 - i);
+                            break;
+                        }
+                    }
+                    if ((v.lang || '').toLowerCase() === 'en-in') s += 12;
+                    if ((v.lang || '').toLowerCase() === 'en-gb') s += 8;
+                    if ((v.lang || '').toLowerCase() === 'en-us') s += 6;
+                    return s;
+                };
+                return score(b) - score(a);
+            });
+        }
+
+        function getHindiVoices() {
+            return (availableVoices || []).filter(isGenuineHindiVoice);
+        }
+
+        function populateVoicePickers() {
+            try {
+                const enSel = document.getElementById('settingsEnVoiceSelect');
+                const hiSel = document.getElementById('settingsHiVoiceSelect');
+                const hiNotice = document.getElementById('settingsHiVoiceNotice');
+                const toneSel = document.getElementById('settingsVoiceToneSelect');
+
+                if (toneSel) {
+                    toneSel.value = state.voiceTone || 'serene';
+                }
+
+                if (enSel) {
+                    const enVoices = getEnglishVoicesRanked();
+                    enSel.innerHTML = '<option value="">Auto (Best soothing English voice)</option>' +
+                        enVoices.map(function(v) {
+                            const selected = state.enVoiceURI && v.voiceURI === state.enVoiceURI ? ' selected' : '';
+                            return '<option value="' + escapeHtml(v.voiceURI) + '"' + selected + '>' +
+                                escapeHtml(v.name) + ' (' + escapeHtml(v.lang) + ')</option>';
+                        }).join('');
+                }
+
+                const hiVoices = getHindiVoices();
+                if (hiSel) {
+                    hiSel.innerHTML = '<option value="">Auto (Verified Hindi voice only)</option>' +
+                        hiVoices.map(function(v) {
+                            const selected = state.hiVoiceURI && v.voiceURI === state.hiVoiceURI ? ' selected' : '';
+                            return '<option value="' + escapeHtml(v.voiceURI) + '"' + selected + '>' +
+                                escapeHtml(v.name) + ' (' + escapeHtml(v.lang) + ')</option>';
+                        }).join('');
+                }
+
+                if (hiNotice) {
+                    hiNotice.classList.toggle('hidden', hiVoices.length > 0);
+                }
+            } catch (e) {
+                console.warn('Could not populate voice pickers:', e);
+            }
+        }
+
+        function setSelectedVoice(lang, uri) {
+            if (lang === 'hi') {
+                state.hiVoiceURI = uri || '';
+            } else {
+                state.enVoiceURI = uri || '';
+            }
+            saveState();
+            showToast((lang === 'hi' ? 'Hindi' : 'English') + ' voice updated');
+        }
+
+        function setVoiceTone(tone) {
+            state.voiceTone = TONE_PRESETS[tone] ? tone : 'serene';
+            saveState();
+            showToast('Voice tone: ' + state.voiceTone);
+        }
+
+        function testSelectedVoice(lang) {
+            if (lang === 'hi') {
+                speakText('कर्मण्येवाधिकारस्ते मा फलेषु कदाचन। आप का दिन शांत और मंगलमय हो।', 'hi', null, 'shloka');
+            } else {
+                speakText('Take a gentle breath. You have a right to sincere effort, never to the anxiety of its outcome.', 'en', null, 'warm');
+            }
+        }
+
         function pickBestVoice(langCode) {
             try {
                 if (!availableVoices.length && 'speechSynthesis' in window) {
                     availableVoices = window.speechSynthesis.getVoices() || [];
                 }
                 if (langCode === 'hi') {
-                    return availableVoices.find(function(v) { return v.lang.toLowerCase() === 'hi-in'; }) ||
-                        availableVoices.find(function(v) { return v.lang.toLowerCase().indexOf('hi') === 0; }) ||
-                        null;
+                    const hiVoices = getHindiVoices();
+                    if (!hiVoices.length) return null; // NEVER fall back to English/foreign voice
+                    if (state.hiVoiceURI) {
+                        const saved = hiVoices.find(function(v) { return v.voiceURI === state.hiVoiceURI; });
+                        if (saved) return saved;
+                    }
+                    return hiVoices.find(function(v) { return (v.lang || '').toLowerCase() === 'hi-in'; }) || hiVoices[0];
                 }
-                return availableVoices.find(function(v) { return v.lang.toLowerCase() === 'en-in'; }) ||
-                    availableVoices.find(function(v) { return v.lang.toLowerCase() === 'en-us'; }) ||
-                    availableVoices.find(function(v) { return v.lang.toLowerCase().indexOf('en') === 0; }) ||
-                    null;
+                const enVoices = getEnglishVoicesRanked();
+                if (state.enVoiceURI) {
+                    const saved = enVoices.find(function(v) { return v.voiceURI === state.enVoiceURI; });
+                    if (saved) return saved;
+                }
+                return enVoices[0] || null;
             } catch (e) {
                 return null;
             }
+        }
+
+        function splitTextIntoProsodyChunks(text) {
+            const cleaned = (text || '').replace(/\r\n/g, '\n').trim();
+            if (!cleaned) return [];
+            const paragraphs = cleaned.split(/\n+/).map(function(p) { return p.trim(); }).filter(Boolean);
+            const chunks = [];
+            paragraphs.forEach(function(para, pIdx) {
+                // Split on sentence endings (English + Devanagari danda । ॥) and gentle comma/semicolon pauses
+                const parts = para.match(/[^.!?।॥;]+[.!?।॥;]*|[^.!?।॥;]+$/g) || [para];
+                parts.forEach(function(part, sIdx) {
+                    const t = part.trim();
+                    if (!t) return;
+                    let pauseAfter = 220;
+                    if (/[।॥.!?]$/.test(t)) pauseAfter = 360;
+                    else if (/;$/.test(t)) pauseAfter = 280;
+                    else if (/,$/.test(t)) pauseAfter = 180;
+                    if (sIdx === parts.length - 1 && pIdx < paragraphs.length - 1) {
+                        pauseAfter = 520;
+                    }
+                    chunks.push({ text: t, pauseAfter: pauseAfter });
+                });
+            });
+            return chunks;
         }
 
         function setVoiceLanguage(lang) {
@@ -1295,6 +1501,7 @@
                 }
             });
 
+            populateVoicePickers();
             updateSpeechButtonsUI();
         }
 
@@ -1327,7 +1534,18 @@
             }
         }
 
-        function speakText(text, langOverride, chatIdx) {
+        function showHindiMissingNoticeInReader() {
+            const statusBadge = document.getElementById('speechStatusBadge');
+            const statusText = document.getElementById('speechStatusText');
+            if (statusBadge && statusText && currentView === 'reader') {
+                statusBadge.classList.remove('hidden');
+                statusBadge.classList.add('inline-flex');
+                statusText.textContent = 'No Hindi (hi-IN) voice installed. Open Settings → Voice Preferences to see setup steps.';
+            }
+            showToast('No Hindi (hi-IN) voice found on this device. Open Settings for setup steps.');
+        }
+
+        function speakText(text, langOverride, chatIdx, prosodyContext) {
             if (!('speechSynthesis' in window)) {
                 showToast('Text-to-Speech is not supported in this browser.');
                 return;
@@ -1335,55 +1553,91 @@
             const cleanText = (text || '').trim();
             if (!cleanText) return;
 
+            const targetLang = langOverride || state.voiceLang || 'en';
+            const chosenVoice = pickBestVoice(targetLang);
+
+            // STRICT Hindi guard: never read Devanagari/Hindi with an English or wrong-language voice
+            if (targetLang === 'hi' && !chosenVoice) {
+                stopSpeech();
+                showHindiMissingNoticeInReader();
+                return;
+            }
+
             stopSpeech();
 
-            try {
-                const targetLang = langOverride || state.voiceLang || 'en';
-                const utterance = new SpeechSynthesisUtterance(cleanText);
-                utterance.lang = targetLang === 'hi' ? 'hi-IN' : 'en-IN';
-                utterance.rate = Number(state.voiceRate) || 1.0;
+            const mySession = ++speechSessionId;
+            const ctx = CONTEXT_PROSODY[prosodyContext] || CONTEXT_PROSODY.warm;
+            const tone = TONE_PRESETS[state.voiceTone] || TONE_PRESETS.serene;
+            const baseRate = Number(state.voiceRate) || 1.0;
 
-                const chosenVoice = pickBestVoice(targetLang);
-                if (chosenVoice) {
-                    utterance.voice = chosenVoice;
-                    utterance.lang = chosenVoice.lang;
+            const finalRate = Math.max(0.6, Math.min(1.5, baseRate * ctx.rateFactor * tone.rateMult));
+            const finalPitch = Math.max(0.75, Math.min(1.15, ctx.pitch + tone.pitchOffset));
+
+            speechQueue = splitTextIntoProsodyChunks(cleanText);
+            if (!speechQueue.length) return;
+
+            isSpeaking = true;
+            isPaused = false;
+            activeChatSpeakIndex = (typeof chatIdx === 'number') ? chatIdx : null;
+            updateSpeechButtonsUI();
+            if (currentView === 'ask') renderChatHistory();
+
+            const speakNextChunk = function() {
+                if (mySession !== speechSessionId) return;
+                if (!speechQueue.length) {
+                    isSpeaking = false;
+                    isPaused = false;
+                    activeChatSpeakIndex = null;
+                    updateSpeechButtonsUI();
+                    if (currentView === 'ask') renderChatHistory();
+                    return;
                 }
 
-                isSpeaking = true;
-                isPaused = false;
-                activeChatSpeakIndex = (typeof chatIdx === 'number') ? chatIdx : null;
+                const chunk = speechQueue.shift();
+                try {
+                    const utterance = new SpeechSynthesisUtterance(chunk.text);
+                    utterance.lang = targetLang === 'hi' ? 'hi-IN' : 'en-IN';
+                    utterance.rate = finalRate;
+                    utterance.pitch = finalPitch;
+                    if (chosenVoice) {
+                        utterance.voice = chosenVoice;
+                        utterance.lang = chosenVoice.lang;
+                    }
 
-                utterance.onend = function() {
+                    utterance.onend = function() {
+                        if (mySession !== speechSessionId) return;
+                        const waitMs = Math.round(chunk.pauseAfter * tone.pauseMult);
+                        speechTimer = setTimeout(speakNextChunk, waitMs);
+                    };
+
+                    utterance.onerror = function() {
+                        if (mySession !== speechSessionId) return;
+                        isSpeaking = false;
+                        isPaused = false;
+                        activeChatSpeakIndex = null;
+                        speechQueue = [];
+                        updateSpeechButtonsUI();
+                        if (currentView === 'ask') renderChatHistory();
+                    };
+
+                    window.speechSynthesis.speak(utterance);
+                } catch (e) {
+                    if (mySession !== speechSessionId) return;
                     isSpeaking = false;
                     isPaused = false;
                     activeChatSpeakIndex = null;
+                    speechQueue = [];
                     updateSpeechButtonsUI();
-                    if (currentView === 'ask') renderChatHistory();
-                };
+                }
+            };
 
-                utterance.onerror = function() {
-                    isSpeaking = false;
-                    isPaused = false;
-                    activeChatSpeakIndex = null;
-                    updateSpeechButtonsUI();
-                    if (currentView === 'ask') renderChatHistory();
-                };
-
-                window.speechSynthesis.speak(utterance);
-                updateSpeechButtonsUI();
-                if (currentView === 'ask') renderChatHistory();
-            } catch (e) {
-                isSpeaking = false;
-                isPaused = false;
-                activeChatSpeakIndex = null;
-                showToast('Could not start speech synthesis.');
-            }
+            speakNextChunk();
         }
 
         function speakCurrentShlokaSanskrit() {
             const s = getAllShlokas().find(function(item) { return item.id === currentShlokaId; });
             if (!s) return;
-            speakText(s.sanskrit, 'hi', null);
+            speakText(s.sanskrit, 'hi', null, 'shloka');
         }
 
         function toggleReadActiveLayer() {
@@ -1407,12 +1661,18 @@
             if (!s) return;
 
             let textToRead = '';
+            let prosodyCtx = 'warm';
             if (currentLayer === 'sanskrit') {
                 textToRead = state.voiceLang === 'hi' ? s.sanskrit : s.meaning;
+                prosodyCtx = state.voiceLang === 'hi' ? 'shloka' : 'warm';
+            } else if (currentLayer === 'context' || currentLayer === 'professional') {
+                textToRead = s[currentLayer] || s.meaning;
+                prosodyCtx = 'grounded';
             } else {
                 textToRead = s[currentLayer] || s.meaning;
+                prosodyCtx = 'warm';
             }
-            speakText(textToRead, state.voiceLang, null);
+            speakText(textToRead, state.voiceLang, null, prosodyCtx);
         }
 
         function toggleChatSpeech(idx) {
@@ -1422,10 +1682,16 @@
             }
             const msg = state.chatHistory[idx];
             if (!msg || !msg.text) return;
-            speakText(msg.text, state.voiceLang, idx);
+            speakText(msg.text, state.voiceLang, idx, 'krishna');
         }
 
         function stopSpeech() {
+            speechSessionId++;
+            if (speechTimer) {
+                clearTimeout(speechTimer);
+                speechTimer = null;
+            }
+            speechQueue = [];
             try {
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
