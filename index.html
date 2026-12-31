@@ -471,6 +471,9 @@
                         <button type="button" onclick="toggleVoiceLanguage()" id="readerVoiceLangBtn" title="Switch Voice Language (English / Hindi)" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-borderLight dark:border-borderDark bg-parchment dark:bg-parchmentDark text-ink dark:text-inkDark hover:border-saffron transition-colors">
                             EN
                         </button>
+                        <button type="button" id="readerTranslateHiBtn" onclick="toggleOrTranslateHindiLayer()" title="Translate or Toggle Hindi Layer" class="hidden px-2.5 py-1.5 rounded-full text-[11px] font-semibold border border-saffron/30 bg-saffronSoft dark:bg-saffronDarkSoft text-saffron hover:bg-saffron hover:text-white transition-colors items-center gap-1">
+                            <i class="fa-solid fa-language text-[10px]"></i> <span id="readerTranslateHiLabel">Translate to Hindi</span>
+                        </button>
                         <button type="button" onclick="speakCurrentShlokaSanskrit()" title="Read Sanskrit Shloka (Hindi phonetics)" class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border border-borderLight dark:border-borderDark bg-parchment dark:bg-parchmentDark text-inkMuted dark:text-inkDarkMuted hover:text-saffron hover:border-saffron transition-colors flex items-center gap-1">
                             <i class="fa-solid fa-om text-[10px]"></i> <span class="hidden sm:inline">Shloka</span>
                         </button>
@@ -1118,6 +1121,11 @@
         let activeTopic = null;
         let currentShlokaId = null;
         let currentLayer = 'sanskrit';
+        let showHindiLayer = false;
+        let isTranslatingLayer = false;
+
+        // Permanent Hindi translation cache key
+        const HI_CACHE_KEY = 'gita_hi_cache_v1';
 
         // Speech runtime state
         let availableVoices = [];
@@ -1268,24 +1276,104 @@
         ];
 
         const ENGLISH_VOICE_PRIORITY = [
-            'samantha enhanced', 'samantha', 'ava', 'zoe', 'allison',
-            'karen', 'moira', 'google uk english female', 'google us english',
-            'microsoft aria', 'microsoft jenny', 'microsoft neerja',
-            'rishi', 'veena', 'tessa', 'serena', 'martha', 'libby'
+            'rishi', 'daniel', 'aaron', 'arthur', 'oliver',
+            'google uk english male', 'google us english male',
+            'microsoft george', 'microsoft ryan', 'microsoft mark',
+            'microsoft prabhat', 'alex', 'nathan', 'tom',
+            'samantha enhanced', 'samantha', 'ava', 'karen'
         ];
 
         const TONE_PRESETS = {
-            serene:     { rateMult: 0.96, pitchOffset: -0.02, pauseMult: 1.15 },
-            reflective: { rateMult: 0.92, pitchOffset: -0.04, pauseMult: 1.25 },
-            clear:      { rateMult: 1.02, pitchOffset:  0.00, pauseMult: 0.90 }
+            serene:     { rateMult: 0.94, pitchOffset: -0.02, pauseMult: 1.18 },
+            reflective: { rateMult: 0.90, pitchOffset: -0.04, pauseMult: 1.28 },
+            clear:      { rateMult: 1.00, pitchOffset:  0.00, pauseMult: 0.92 }
         };
 
         const CONTEXT_PROSODY = {
-            shloka:     { rateFactor: 0.80, pitch: 0.92 },
-            warm:       { rateFactor: 0.90, pitch: 0.95 },
-            grounded:   { rateFactor: 0.94, pitch: 0.96 },
-            krishna:    { rateFactor: 0.88, pitch: 0.94 }
+            shloka:     { rateFactor: 0.80, pitch: 0.90 },
+            warm:       { rateFactor: 0.88, pitch: 0.92 },
+            grounded:   { rateFactor: 0.92, pitch: 0.94 },
+            krishna:    { rateFactor: 0.86, pitch: 0.90 }
         };
+
+        function sanitizeEnglishForTTS(text) {
+            if (!text) return '';
+            const replacements = [
+                [/\bBhagavad[\s-]+Gita\b/gi, 'Bhagavad Geeta'],
+                [/\bGita\b/gi, 'Geeta'],
+                [/\bArjuna\b/gi, 'Ar-joona'],
+                [/\bKrishna\b/gi, 'Krish-na'],
+                [/\bDharma\b/gi, 'Dhar-ma'],
+                [/\bKarma\b/gi, 'Kar-ma'],
+                [/\bShloka\b/gi, 'Shlo-ka'],
+                [/\bMoksha\b/gi, 'Mok-sha'],
+                [/\bKurukshetra\b/gi, 'Kuru-kshetra'],
+                [/\bSthitaprajna\b/gi, 'Sthita-pragya'],
+                [/\bNishkama\b/gi, 'Nish-kaama'],
+                [/\bAtman\b/gi, 'Aat-man'],
+                [/\bBrahman\b/gi, 'Brah-man']
+            ];
+            let out = String(text);
+            for (let i = 0; i < replacements.length; i++) {
+                out = out.replace(replacements[i][0], replacements[i][1]);
+            }
+            return out;
+        }
+
+        function getHindiCache() {
+            try {
+                return JSON.parse(localStorage.getItem(HI_CACHE_KEY) || '{}') || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveHindiCache(cache) {
+            try {
+                localStorage.setItem(HI_CACHE_KEY, JSON.stringify(cache));
+            } catch (e) {
+                console.warn('Could not save Hindi cache:', e);
+            }
+        }
+
+        function getHindiLayerCacheKey(verseId, layerKey) {
+            return verseId + '_' + layerKey;
+        }
+
+        async function translateLayerToHindi(verseId, layerKey, englishText) {
+            const cache = getHindiCache();
+            const key = getHindiLayerCacheKey(verseId, layerKey);
+            if (cache[key]) return cache[key];
+
+            const apiKey = (state.apiKey || '').trim();
+            if (!apiKey) {
+                throw new Error('Add your free Gemini API key in Settings to translate to Hindi.');
+            }
+            const model = getActiveGeminiModel();
+            const apiUrl = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+            const prompt = 'Translate the following Bhagavad Gita study text into warm, serene, natural Hindi (Devanagari script). Preserve the compassionate tone and meaning accurately:\n\n' + englishText;
+
+            const res = await fetchWithBackoff(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }]
+                })
+            });
+            const data = await res.json().catch(function() { return {}; });
+            if (!res.ok) {
+                const reason = (data && data.error && data.error.message) || ('API error (' + res.status + ')');
+                throw new Error(reason);
+            }
+            const hindiText = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+            if (!hindiText || !hindiText.trim()) {
+                throw new Error('Empty Hindi translation returned.');
+            }
+            const cleaned = hindiText.trim();
+            cache[key] = cleaned;
+            saveHindiCache(cache);
+            return cleaned;
+        }
 
         function initVoices() {
             try {
@@ -1330,9 +1418,12 @@
                         name.indexOf('natural') !== -1 || name.indexOf('neural') !== -1) {
                         s += 100;
                     }
+                    if (name.indexOf('male') !== -1) {
+                        s += 35;
+                    }
                     for (let i = 0; i < ENGLISH_VOICE_PRIORITY.length; i++) {
                         if (name.indexOf(ENGLISH_VOICE_PRIORITY[i]) !== -1) {
-                            s += (50 - i);
+                            s += (60 - i);
                             break;
                         }
                     }
@@ -1466,7 +1557,13 @@
             saveState();
             updateVoiceUI();
             stopSpeech();
-            showToast(lang === 'hi' ? 'Voice set to Hindi (hi-IN)' : 'Voice set to English');
+            if (currentView === 'reader' && currentShlokaId) {
+                const cache = getHindiCache();
+                const hasCached = Boolean(cache[getHindiLayerCacheKey(currentShlokaId, currentLayer)]);
+                showHindiLayer = (lang === 'hi' && hasCached);
+                selectLayer(currentLayer);
+            }
+            showToast(lang === 'hi' ? 'Voice & mode set to Hindi (hi-IN)' : 'Voice & mode set to English');
         }
 
         function toggleVoiceLanguage() {
@@ -1595,7 +1692,8 @@
 
                 const chunk = speechQueue.shift();
                 try {
-                    const utterance = new SpeechSynthesisUtterance(chunk.text);
+                    const utteranceText = targetLang === 'hi' ? chunk.text : sanitizeEnglishForTTS(chunk.text);
+                    const utterance = new SpeechSynthesisUtterance(utteranceText);
                     utterance.lang = targetLang === 'hi' ? 'hi-IN' : 'en-IN';
                     utterance.rate = finalRate;
                     utterance.pitch = finalPitch;
@@ -1662,15 +1760,30 @@
 
             let textToRead = '';
             let prosodyCtx = 'warm';
-            if (currentLayer === 'sanskrit') {
-                textToRead = state.voiceLang === 'hi' ? s.sanskrit : s.meaning;
-                prosodyCtx = state.voiceLang === 'hi' ? 'shloka' : 'warm';
-            } else if (currentLayer === 'context' || currentLayer === 'professional') {
-                textToRead = s[currentLayer] || s.meaning;
-                prosodyCtx = 'grounded';
+            if (state.voiceLang === 'hi') {
+                const cache = getHindiCache();
+                const cachedHi = cache[getHindiLayerCacheKey(s.id, currentLayer)];
+                if (cachedHi && (showHindiLayer || currentLayer !== 'sanskrit')) {
+                    textToRead = (currentLayer === 'sanskrit') ? (s.sanskrit + '। ' + cachedHi) : cachedHi;
+                    prosodyCtx = currentLayer === 'sanskrit' ? 'shloka' : 'krishna';
+                } else if (currentLayer === 'sanskrit') {
+                    textToRead = s.sanskrit;
+                    prosodyCtx = 'shloka';
+                } else {
+                    showToast('Tap "Translate to Hindi" first to hear this layer in Hindi.');
+                    return;
+                }
             } else {
-                textToRead = s[currentLayer] || s.meaning;
-                prosodyCtx = 'warm';
+                if (currentLayer === 'sanskrit') {
+                    textToRead = s.meaning;
+                    prosodyCtx = 'warm';
+                } else if (currentLayer === 'context' || currentLayer === 'professional') {
+                    textToRead = s[currentLayer] || s.meaning;
+                    prosodyCtx = 'grounded';
+                } else {
+                    textToRead = s[currentLayer] || s.meaning;
+                    prosodyCtx = 'warm';
+                }
             }
             speakText(textToRead, state.voiceLang, null, prosodyCtx);
         }
@@ -2305,14 +2418,86 @@
             document.getElementById('layerTitle').textContent = meta.title;
             document.getElementById('layerIcon').innerHTML = '<i class="fa-solid ' + meta.icon + '"></i>';
 
+            const cache = getHindiCache();
+            const cacheKey = getHindiLayerCacheKey(s.id, layerKey);
+            const cachedHi = cache[cacheKey] || '';
+
+            if (state.voiceLang === 'hi' && cachedHi) {
+                showHindiLayer = true;
+            } else if (state.voiceLang !== 'hi') {
+                showHindiLayer = false;
+            }
+
+            updateHindiTranslateButton(cachedHi);
+
             const bodyEl = document.getElementById('layerBody');
+            if (isTranslatingLayer) {
+                bodyEl.innerHTML = '<p class="text-sm italic text-inkMuted dark:text-inkDarkMuted animate-pulse">Translating into serene Hindi and caching offline...</p>';
+                return;
+            }
+
             if (layerKey === 'sanskrit') {
+                const meaningLabel = (showHindiLayer && cachedHi) ? 'अर्थ:' : 'Meaning:';
+                const meaningText = (showHindiLayer && cachedHi) ? cachedHi : s.meaning;
+                const meaningClass = (showHindiLayer && cachedHi) ? 'font-devanagari text-base sm:text-lg leading-relaxed text-ink/95 dark:text-inkDark/95' : 'text-sm sm:text-base leading-relaxed text-ink/90 dark:text-inkDark/90';
                 bodyEl.innerHTML =
                     '<p class="font-devanagari text-lg sm:text-xl leading-relaxed text-ink dark:text-inkDark whitespace-pre-line mb-3">' + escapeHtml(s.sanskrit) + '</p>' +
-                    '<p class="text-sm sm:text-base leading-relaxed text-ink/90 dark:text-inkDark/90"><strong>Meaning:</strong> ' + escapeHtml(s.meaning) + '</p>';
+                    '<p class="' + meaningClass + '"><strong>' + meaningLabel + '</strong> ' + escapeHtml(meaningText) + '</p>';
             } else {
-                const content = s[layerKey] || 'No notes added for this layer yet.';
-                bodyEl.innerHTML = '<p class="leading-relaxed whitespace-pre-line">' + escapeHtml(content) + '</p>';
+                const content = (showHindiLayer && cachedHi) ? cachedHi : (s[layerKey] || 'No notes added for this layer yet.');
+                const textClass = (showHindiLayer && cachedHi) ? 'font-devanagari text-base sm:text-lg leading-relaxed whitespace-pre-line' : 'leading-relaxed whitespace-pre-line';
+                bodyEl.innerHTML = '<p class="' + textClass + '">' + escapeHtml(content) + '</p>';
+            }
+        }
+
+        function updateHindiTranslateButton(cachedHi) {
+            const btn = document.getElementById('readerTranslateHiBtn');
+            const label = document.getElementById('readerTranslateHiLabel');
+            if (!btn || !label) return;
+            if (state.voiceLang !== 'hi') {
+                btn.classList.add('hidden');
+                btn.classList.remove('inline-flex');
+                return;
+            }
+            btn.classList.remove('hidden');
+            btn.classList.add('inline-flex');
+            if (isTranslatingLayer) {
+                label.textContent = 'Translating...';
+            } else if (cachedHi) {
+                label.textContent = showHindiLayer ? 'Show English' : 'Show Hindi';
+            } else {
+                label.textContent = 'Translate to Hindi';
+            }
+        }
+
+        async function toggleOrTranslateHindiLayer() {
+            const s = getAllShlokas().find(function(item) { return item.id === currentShlokaId; });
+            if (!s) return;
+            const cache = getHindiCache();
+            const key = getHindiLayerCacheKey(s.id, currentLayer);
+            if (cache[key]) {
+                showHindiLayer = !showHindiLayer;
+                selectLayer(currentLayer);
+                return;
+            }
+            const englishText = currentLayer === 'sanskrit' ? s.meaning : (s[currentLayer] || '');
+            if (!englishText.trim()) {
+                showToast('Nothing to translate in this layer.');
+                return;
+            }
+            isTranslatingLayer = true;
+            selectLayer(currentLayer);
+            try {
+                await translateLayerToHindi(s.id, currentLayer, englishText);
+                isTranslatingLayer = false;
+                showHindiLayer = true;
+                selectLayer(currentLayer);
+                showToast('Translated & cached permanently for offline reading');
+            } catch (err) {
+                isTranslatingLayer = false;
+                showHindiLayer = false;
+                selectLayer(currentLayer);
+                showToast((err && err.message) || 'Translation failed');
             }
         }
 
@@ -2543,7 +2728,8 @@
                 "2. Reference 1–2 specific, authentic Bhagavad Gita verses (always include exact Chapter & Verse, e.g., Chapter 2, Verse 47).\n" +
                 "3. Explain the teaching simply and clearly.\n" +
                 "4. Offer 1–2 gentle, practical steps they can apply today.\n" +
-                "Keep your tone peaceful, grounded, concise, and free of preachiness.";
+                "Keep your tone peaceful, grounded, concise, and free of preachiness." +
+                (state.voiceLang === 'hi' ? "\nIMPORTANT: Reply entirely in warm, serene, compassionate Hindi (Devanagari script)." : "");
 
             const payload = {
                 contents: [{ parts: [{ text: userPrompt }] }],
